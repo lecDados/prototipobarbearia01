@@ -19,21 +19,15 @@ export const Route = createFileRoute("/fila_/$codigo")({
       { property: "og:title", content: "Fila online · Black Studio" },
       { property: "og:description", content: "Entre na fila da barbearia e acompanhe sua vez em tempo real." },
       { name: "robots", content: "noindex" },
+      { name: "google", content: "notranslate" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   ssr: false,
   component: FilaPublica,
-errorComponent: ({ error }) => (
-  <Tela>
-    <p className="text-sm">Não foi possível abrir a fila. Reabra o link recebido.</p>
-    <pre className="mt-3 whitespace-pre-wrap break-words text-xs text-destructive">
-      {String((error as Error)?.message ?? error)}
-    </pre>
-  </Tela>
-),
-notFoundComponent: () => <Tela><p className="text-sm">Fila não encontrada. Confira o link recebido.</p></Tela>,
+  errorComponent: () => <Tela><p className="text-sm">Não foi possível abrir a fila. Reabra o link recebido.</p></Tela>,
+  notFoundComponent: () => <Tela><p className="text-sm">Fila não encontrada. Confira o link recebido.</p></Tela>,
 });
 
 type Dados = {
@@ -110,7 +104,11 @@ function FilaPublica() {
       .rpc("servicos_fila", { _slug: codigo })
       .then(({ data, error }: any) => {
         if (error) { setErro("Não foi possível carregar os serviços."); return; }
-        setServicos(((data ?? []) as { name: string }[]).map((s) => s.name));
+        setServicos(
+          ((data ?? []) as { name: string }[])
+            .map((s) => s.name)
+            .filter((n) => n && n.trim() !== ""),
+        );
       });
   }, [codigo]);
 
@@ -275,7 +273,7 @@ function FilaPublica() {
 
 function Tela({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-svh bg-background px-4 py-8">
+    <main translate="no" className="min-h-svh bg-background px-4 py-8">
       <div className="mx-auto max-w-md">{children}</div>
     </main>
   );
