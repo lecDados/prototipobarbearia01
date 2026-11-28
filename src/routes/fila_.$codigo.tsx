@@ -25,8 +25,15 @@ export const Route = createFileRoute("/fila_/$codigo")({
   }),
   ssr: false,
   component: FilaPublica,
-  errorComponent: () => <Tela><p className="text-sm">Não foi possível abrir a fila. Reabra o link recebido.</p></Tela>,
-  notFoundComponent: () => <Tela><p className="text-sm">Fila não encontrada. Confira o link recebido.</p></Tela>,
+errorComponent: ({ error }) => (
+  <Tela>
+    <p className="text-sm">Não foi possível abrir a fila. Reabra o link recebido.</p>
+    <pre className="mt-3 whitespace-pre-wrap break-words text-xs text-destructive">
+      {String((error as Error)?.message ?? error)}
+    </pre>
+  </Tela>
+),
+notFoundComponent: () => <Tela><p className="text-sm">Fila não encontrada. Confira o link recebido.</p></Tela>,
 });
 
 type Dados = {
