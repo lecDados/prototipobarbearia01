@@ -8,7 +8,6 @@ import { FilaEspera } from "@/components/FilaEspera";
 import { chaveProgresso, identidadeFila } from "@/lib/fila-identidade";
 import { Checkbox } from "@/components/ui/checkbox";
 import { diaSaoPaulo, horaReserva, reservaDisponivel, type HorarioFila } from "@/lib/fila-horarios";
-import { initialServices } from "@/lib/servicos";
 import { entradaComServico } from "@/lib/fila-servico";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -46,6 +45,7 @@ function FilaPublica() {
   const [nome, setNome] = useState("");
   const [whats, setWhats] = useState("");
   const [servico, setServico] = useState("");
+  const [servicos, setServicos] = useState<string[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [identificada, setIdentificada] = useState(false);
@@ -96,6 +96,16 @@ function FilaPublica() {
     void restaurar();
     return () => { ativa = false; };
   }, [chave, codigo]);
+
+  // carrega os serviços cadastrados da barbearia deste link
+  useEffect(() => {
+    (supabase as any)
+      .rpc("servicos_fila", { _slug: codigo })
+      .then(({ data, error }: any) => {
+        if (error) { setErro("Não foi possível carregar os serviços."); return; }
+        setServicos(((data ?? []) as { name: string }[]).map((s) => s.name));
+      });
+  }, [codigo]);
 
   const carregar = useCallback(async () => {
     const { data } = await supabase.rpc("fila_publica", { _slug: codigo });
@@ -213,7 +223,8 @@ function FilaPublica() {
             <Select value={servico} onValueChange={setServico} required disabled={busy}>
               <SelectTrigger id="servico-cliente" className="h-12 bg-background text-base"><SelectValue placeholder="Selecione o serviço" /></SelectTrigger>
               <SelectContent className="bg-background">
-                {initialServices.map((s) => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}
+                {servicos.length === 0 && <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum serviço disponível</div>}
+                {servicos.map((n, i) => <SelectItem key={`${n}-${i}`} value={n}>{n}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
