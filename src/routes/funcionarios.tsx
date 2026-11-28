@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, Plus, Star, Trash2, X } from "lucide-react";
 import { AppShell, PageHeader, PrimaryButton, pageHead } from "@/components/AppShell";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/funcionarios")({
   head: () => pageHead("Funcionários", "Equipe da barbearia, atendimentos e comissões."),
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/funcionarios")({
 });
 
 type Employee = {
+  id: string;
   name: string;
   role: string;
   email: string;
@@ -20,48 +22,58 @@ type Employee = {
   online: boolean;
 };
 
-const initialTeam: Employee[] = [
-  { name: "Marcos Silva", role: "Barbeiro sênior", email: "marcos@blackstudio.com", cpf: "123.456.789-00", phone: "(11) 98765-4321", clients: 142, rating: "4,9", commission: "R$ 3.420", online: true },
-  { name: "André Costa", role: "Barbeiro", email: "andre@blackstudio.com", cpf: "234.567.890-11", phone: "(11) 97654-3210", clients: 118, rating: "4,8", commission: "R$ 2.860", online: true },
-  { name: "Lucas Rocha", role: "Barbeiro", email: "lucas@blackstudio.com", cpf: "345.678.901-22", phone: "(11) 96543-2109", clients: 96, rating: "4,7", commission: "R$ 2.310", online: false },
-  { name: "Bianca Moraes", role: "Recepcionista", email: "bianca@blackstudio.com", cpf: "456.789.012-33", phone: "(11) 95432-1098", clients: 0, rating: "5,0", commission: "—", online: true },
-];
-
 const emptyForm = { name: "", role: "", email: "", cpf: "", phone: "" };
 
 const inputClass =
   "w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
 
+// a tabela nova ainda não está nos tipos gerados, por isso o "as any"
+const db = supabase as any;
+
 function Funcionarios() {
-  const [team, setTeam] = useState<Employee[]>(initialTeam);
+  const [team, setTeam] = useState<Employee[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    db.from("funcionarios")
+      .select("*")
+      .order("created_at")
+      .then(({ data, error }: any) => {
+        if (error) return alert("Erro ao carregar: " + error.message);
+        setTeam((data ?? []) as Employee[]);
+      });
+  }, []);
 
   const set = (key: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const addEmployee = (e: React.FormEvent) => {
+  const addEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim()) return;
-    setTeam((t) => [
-      ...t,
-      {
+    const { data, error } = await db
+      .from("funcionarios")
+      .insert({
         name: form.name.trim(),
         role: form.role.trim() || "Barbeiro",
         email: form.email.trim(),
         cpf: form.cpf.trim(),
         phone: form.phone.trim(),
-        clients: 0,
-        rating: "—",
-        commission: "—",
-        online: true,
-      },
-    ]);
+      })
+      .select()
+      .single();
+    if (error) return alert("Erro ao salvar: " + error.message);
+    setTeam((t) => [...t, data as Employee]);
     setForm(emptyForm);
     setOpen(false);
   };
 
-  const removeEmployee = (name: string) => setTeam((t) => t.filter((p) => p.name !== name));
+  const removeEmployee = async (id: string) => {
+    const { data, error } = await db.from("funcionarios").delete().eq("id", id).select();
+    if (error) return alert("Erro ao excluir: " + error.message);
+    if (!data || data.length === 0) return alert("Nada foi apagado no banco.");
+    setTeam((t) => t.filter((p) => p.id !== id));
+  };
 
   return (
     <AppShell>
@@ -77,9 +89,9 @@ function Funcionarios() {
         />
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {team.map((p, i) => (
-            <article key={p.name} className="glass-panel animate-float-in group relative rounded-lg border border-border p-5 text-center shadow-soft" style={{ animationDelay: `${i * 70}ms` }}>
+            <article key={p.id} className="glass-panel animate-float-in group relative rounded-lg border border-border p-5 text-center shadow-soft" style={{ animationDelay: `${i * 70}ms` }}>
               <button
-                onClick={() => removeEmployee(p.name)}
+                onClick={() => removeEmployee(p.id)}
                 aria-label={`Apagar ${p.name}`}
                 className="absolute right-3 top-3 rounded-full p-1.5 text-muted-foreground opacity-0 transition hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
               >
