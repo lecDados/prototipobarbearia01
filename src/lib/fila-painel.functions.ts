@@ -4,6 +4,15 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { donoDaFila, novaBarbearia } from "./fila-permissao";
 import { precoServico } from "./servicos";
 
+// compara nomes sem diferença de maiúsculas, acentos ou espaços
+const normalizar = (s: string | null | undefined) =>
+  (s ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
 export const dadosDashboard = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -48,7 +57,23 @@ export const painelFila = createServerFn({ method: "POST" })
       if (data.status === "concluido") {
         const { data: cliente, error: erroCliente } = await supabase.from("fila").select("servico").eq("id", data.id).eq("barbearia_id", barb.id).single();
         if (erroCliente || !cliente) throw new Error("Atendimento não encontrado.");
-        const valor = precoServico(cliente.servico);
+
+        // 1) preço da tabela "servicos" (catálogo cadastrado na tela Serviços)
+        const { data: catalogo, error: erroCatalogo } = await (supabase as any)
+          .from("servicos")
+          .select("name, price");
+        if (erroCatalogo) throw new Error("Não foi possível consultar o catálogo de serviços.");
+        const alvo = normalizar(cliente.servico);
+        const achado = ((catalogo ?? []) as { name: string; price: number | string }[])
+          .find((s) => normalizar(s.name) === alvo);
+        const precoBanco = achado ? Number(achado.price) : null;
+
+        // 2) reserva: lista antiga
+        const valor =
+          precoBanco !== null && Number.isFinite(precoBanco) && precoBanco > 0
+            ? precoBanco
+            : precoServico(cliente.servico);
+
         if (valor === null) throw new Error("O serviço deste atendimento não tem preço no catálogo.");
         const { error } = await supabase.rpc("concluir_atendimento", { _id: data.id, _valor: valor });
         if (error) throw new Error("Não foi possível concluir e registrar o atendimento na carteira.");
