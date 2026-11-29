@@ -39,12 +39,17 @@ type Dados = {
 };
 type Minha = { id: string; token: string };
 
-// COLE AQUI a chave PÚBLICA gerada no Console (nunca a privada)
-const VAPID_PUBLIC_KEY = "BJ62bt7R0fGk0hZvV_fdeEyVAF1metoTQ4YrZYv3QxnWv-m6Nhzf43-HnZ8TV1wT54hVJSl8QsGUF09LzIfN5FwVM57:7";
+// Chave PÚBLICA (a privada nunca vai aqui)
+const VAPID_PUBLIC_KEY = "BJ62bt7R0fGk0hZvV_fdeEyVAF1metoTQ4YrZYv3QxnWv-m6Nhzf43-HnZ8TV1wT54hVJSl8QsGUF09LzIfN5Fw";
 
-function chaveParaBytes(base64: string) {
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const b64 = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+function chaveParaBytes(valor: string) {
+  const chave = valor.trim();
+  if (!/^[A-Za-z0-9_-]{87}$/.test(chave)) {
+    throw new Error(
+      `Chave pública inválida: tem ${chave.length} caracteres e deveria ter 87 (só letras, números, - e _).`,
+    );
+  }
+  const b64 = chave.replace(/-/g, "+").replace(/_/g, "/") + "=";
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
