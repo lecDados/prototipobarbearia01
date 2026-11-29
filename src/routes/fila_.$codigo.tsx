@@ -177,8 +177,9 @@ function FilaPublica() {
       await registrarSub(sub, minha);
       setPushAtivo(true);
       setPushMensagem("Avisos ativados. Você será notificado quando for o próximo.");
-    } catch {
-      setPushMensagem("Não foi possível ativar os avisos. Teste pelo site publicado, não pelo preview do Lovable.");
+    } catch (e: any) {
+      console.error("Erro ao ativar avisos:", e);
+      setPushMensagem("Não foi possível ativar os avisos: " + String(e?.message ?? e));
     } finally {
       setPushBusy(false);
     }
