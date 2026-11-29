@@ -1,3 +1,4 @@
+// versão 3
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
