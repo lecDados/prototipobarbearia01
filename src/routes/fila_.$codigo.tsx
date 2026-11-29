@@ -1,4 +1,262 @@
-async function sair() {
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { tempoEstimado, useFilaRealtime } from "@/lib/fila";
+import { BadgeCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { FilaEspera } from "@/components/FilaEspera";
+import { chaveProgresso, identidadeFila } from "@/lib/fila-identidade";
+import { Checkbox } from "@/components/ui/checkbox";
+import { diaSaoPaulo, horaReserva, reservaDisponivel, type HorarioFila } from "@/lib/fila-horarios";
+import { entradaComServico } from "@/lib/fila-servico";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+export const Route = createFileRoute("/fila_/$codigo")({
+  head: () => ({
+    meta: [
+      { title: "Fila online · Black Studio" },
+      { name: "description", content: "Entre na fila da barbearia e acompanhe sua vez em tempo real." },
+      { property: "og:title", content: "Fila online · Black Studio" },
+      { property: "og:description", content: "Entre na fila da barbearia e acompanhe sua vez em tempo real." },
+      { name: "robots", content: "noindex" },
+      { name: "google", content: "notranslate" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "manifest", href: "/manifest.webmanifest" }],
+  }),
+  ssr: false,
+  component: FilaPublica,
+  errorComponent: () => <Tela><p className="text-sm">Não foi possível abrir a fila. Reabra o link recebido.</p></Tela>,
+  notFoundComponent: () => <Tela><p className="text-sm">Fila não encontrada. Confira o link recebido.</p></Tela>,
+});
+
+type Dados = {
+  nome: string;
+  aberta: boolean;
+  minutos: number;
+  clientes: { id: string; nome: string; status: string }[];
+};
+type Minha = { id: string; token: string };
+
+// COLE AQUI a chave PÚBLICA gerada no Console (nunca a privada)
+const VAPID_PUBLIC_KEY = "COLE-AQUI-A-CHAVE-PUBLICA";
+
+function chaveParaBytes(base64: string) {
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  const b64 = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
+
+async function registrarSub(sub: PushSubscription, m: { id: string; token: string }) {
+  const j = sub.toJSON();
+  const { error } = await (supabase as any).rpc("registrar_push", {
+    _id: m.id,
+    _token: m.token,
+    _endpoint: j.endpoint,
+    _p256dh: j.keys?.p256dh,
+    _auth: j.keys?.auth,
+  });
+  if (error) throw error;
+}
+
+function FilaPublica() {
+  const { codigo } = Route.useParams();
+  const chave = `fila:${codigo}`;
+  const [dados, setDados] = useState<Dados | null | undefined>(undefined);
+  const [minha, setMinha] = useState<Minha | null>(null);
+  const [nome, setNome] = useState("");
+  const [whats, setWhats] = useState("");
+  const [servico, setServico] = useState("");
+  const [servicos, setServicos] = useState<string[]>([]);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushAtivo, setPushAtivo] = useState(false);
+  const [pushMensagem, setPushMensagem] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [identificada, setIdentificada] = useState(false);
+  const [agendar, setAgendar] = useState(false);
+  const [dia, setDia] = useState(diaSaoPaulo);
+  const [inicio, setInicio] = useState("");
+  const [horarios, setHorarios] = useState<HorarioFila[]>([]);
+  const [carregandoHorarios, setCarregandoHorarios] = useState(false);
+  const [reserva, setReserva] = useState<{ inicio: string; status: string } | null>(null);
+
+  const carregarHorarios = useCallback(async () => {
+    setCarregandoHorarios(true);
+    try {
+      const { data, error } = await supabase.rpc("horarios_fila", { _slug: codigo, _dia: dia });
+      if (error) throw error;
+      setHorarios((data as HorarioFila[] | null) ?? []);
+    } catch { setHorarios([]); setErro("Não foi possível consultar os horários. Tente novamente."); }
+    finally { setCarregandoHorarios(false); }
+  }, [codigo, dia]);
+  useEffect(() => { setInicio(""); if (agendar) void carregarHorarios(); }, [agendar, carregarHorarios]);
+  useEffect(() => {
+    if (!agendar) return;
+    const timer = setInterval(carregarHorarios, 10000);
+    return () => clearInterval(timer);
+  }, [agendar, carregarHorarios]);
+
+  useEffect(() => {
+    let ativa = true;
+    setIdentificada(false);
+    setMinha(null);
+    setReserva(null);
+    async function restaurar() {
+      try {
+        const entrada = identidadeFila(JSON.parse(localStorage.getItem(chave) ?? "null"));
+        if (entrada) {
+          const { data, error } = await supabase.rpc("fila_cliente", { _slug: codigo, _id: entrada.id, _token: entrada.token });
+          if (error) throw error;
+          if (ativa && data) {
+            const { data: agendamento, error: erroReserva } = await supabase.rpc("fila_agendamento_cliente", { _slug: codigo, _id: entrada.id, _token: entrada.token });
+            if (erroReserva) throw erroReserva;
+            if (ativa) { setReserva(agendamento as { inicio: string; status: string } | null); setMinha(entrada); }
+          }
+          else if (!data) localStorage.removeItem(chave);
+        }
+      } catch { if (ativa) setErro("Não foi possível recuperar sua entrada. Reabra o link para tentar novamente."); }
+      finally { if (ativa) setIdentificada(true); }
+    }
+    void restaurar();
+    return () => { ativa = false; };
+  }, [chave, codigo]);
+
+  // carrega os serviços cadastrados da barbearia deste link
+  useEffect(() => {
+    (supabase as any)
+      .rpc("servicos_fila", { _slug: codigo })
+      .then(({ data, error }: any) => {
+        if (error) { setErro("Não foi possível carregar os serviços."); return; }
+        setServicos(
+          ((data ?? []) as { name: string }[])
+            .map((s) => s.name)
+            .filter((n) => n && n.trim() !== ""),
+        );
+      });
+  }, [codigo]);
+
+  // avisos no celular (Web Push)
+  const ios = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const instalado =
+    typeof window !== "undefined" &&
+    (window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true);
+
+  async function ativarNotificacoes() {
+    if (!minha || pushBusy) return;
+    setPushBusy(true);
+    setPushMensagem(null);
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        setPushMensagem(
+          ios && !instalado
+            ? "No iPhone, toque em Compartilhar e em Adicionar à Tela de Início, abra o site pelo ícone criado e tente de novo."
+            : "Este navegador não suporta avisos no celular.",
+        );
+        return;
+      }
+      if (VAPID_PUBLIC_KEY.startsWith("COLE")) {
+        setPushMensagem("A chave pública ainda não foi configurada no código.");
+        return;
+      }
+      const permissao = await Notification.requestPermission();
+      if (permissao !== "granted") {
+        setPushMensagem("Os avisos estão bloqueados. Libere as notificações deste site nas configurações do navegador.");
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: chaveParaBytes(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+        });
+      }
+      await registrarSub(sub, minha);
+      setPushAtivo(true);
+      setPushMensagem("Avisos ativados. Você será notificado quando for o próximo.");
+    } catch {
+      setPushMensagem("Não foi possível ativar os avisos. Teste pelo site publicado, não pelo preview do Lovable.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  // se o aparelho já tem aviso ativado, liga automaticamente à nova entrada na fila
+  useEffect(() => {
+    if (!minha) { setPushAtivo(false); setPushMensagem(null); return; }
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    let ativa = true;
+    (async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        const sub = await reg?.pushManager.getSubscription();
+        if (!sub) return;
+        await registrarSub(sub, minha);
+        if (ativa) { setPushAtivo(true); setPushMensagem("Avisos ativados. Você será notificado quando for o próximo."); }
+      } catch {}
+    })();
+    return () => { ativa = false; };
+  }, [minha]);
+
+  const carregar = useCallback(async () => {
+    const { data } = await supabase.rpc("fila_publica", { _slug: codigo });
+    setDados((data as Dados | null) ?? null);
+  }, [codigo]);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+  useFilaRealtime(codigo, carregar);
+
+  const minhaPos = minha && dados ? dados.clientes.findIndex((c) => c.id === minha.id) : -1;
+  // Saiu da lista (concluído/cancelado): limpa o estado local
+  useEffect(() => {
+    if (minha && dados && minhaPos === -1 && !reserva) {
+      localStorage.removeItem(chave);
+      localStorage.removeItem(`${chaveProgresso(codigo, minha.id)}:tempo`);
+      setMinha(null);
+    }
+  }, [minha, dados, minhaPos, chave, codigo, reserva]);
+
+  useEffect(() => {
+    if (!minha || !reserva) return;
+    const timer = setInterval(async () => {
+      const { data, error } = await supabase.rpc("fila_agendamento_cliente", { _slug: codigo, _id: minha.id, _token: minha.token });
+      if (!error) setReserva(data as { inicio: string; status: string } | null);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [minha, reserva, codigo]);
+
+  async function entrar(e: FormEvent) {
+    e.preventDefault();
+    if (!servico) { setErro("Selecione um serviço."); return; }
+    if (agendar && !reservaDisponivel(horarios, inicio)) { setErro("Escolha um horário disponível."); return; }
+    setBusy(true);
+    setErro(null);
+    const entrada = entradaComServico(codigo, nome, whats, servico);
+    const { data, error } = agendar
+      ? await supabase.rpc("reservar_fila", { ...entrada, _inicio: inicio })
+      : await supabase.rpc("entrar_fila", entrada);
+    if (error) { setErro(error.message); if (agendar) { setInicio(""); await carregarHorarios(); } }
+    else {
+      const m = identidadeFila(data);
+      if (!m) {
+        setErro("Não foi possível confirmar sua entrada.");
+        setBusy(false);
+        return;
+      }
+      localStorage.setItem(chave, JSON.stringify(m));
+      if (agendar) setReserva({ inicio, status: "aguardando" });
+      await carregar();
+      setMinha(m);
+    }
+    setBusy(false);
+  }
+
+  async function sair() {
     if (!minha) return;
     const { error } = await supabase.rpc("sair_fila", { _id: minha.id, _token: minha.token });
     if (error) { setErro("Não foi possível sair da fila. Tente novamente."); return; }
@@ -125,3 +383,13 @@ async function sair() {
         </ol>
       )}
     </Tela>
+  );
+}
+
+function Tela({ children }: { children: React.ReactNode }) {
+  return (
+    <main translate="no" className="min-h-svh bg-background px-4 py-8">
+      <div className="mx-auto max-w-md">{children}</div>
+    </main>
+  );
+}
