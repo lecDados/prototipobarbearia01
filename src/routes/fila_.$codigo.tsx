@@ -40,7 +40,7 @@ type Dados = {
 type Minha = { id: string; token: string };
 
 // COLE AQUI a chave PÚBLICA gerada no Console (nunca a privada)
-const VAPID_PUBLIC_KEY = "COLE-AQUI-A-CHAVE-PUBLICA";
+const VAPID_PUBLIC_KEY = "BJ62bt7R0fGk0hZvV_fdeEyVAF1metoTQ4YrZYv3QxnWv-m6Nhzf43-HnZ8TV1wT54hVJSl8QsGUF09LzIfN5FwVM57:7";
 
 function chaveParaBytes(base64: string) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
