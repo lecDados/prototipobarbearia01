@@ -24,6 +24,7 @@ export type Database = {
           owner_id: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           fila_aberta?: boolean
@@ -44,9 +45,41 @@ export type Database = {
         }
         Relationships: []
       }
+      contas: {
+        Row: {
+          amount: number
+          created_at: string
+          due_date: string
+          id: string
+          name: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          due_date: string
+          id?: string
+          name: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          due_date?: string
+          id?: string
+          name?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       fila: {
         Row: {
           agendado_em: string | null
+          avisado_proximo_em: string | null
           barbearia_id: string
           concluido_em: string | null
           criado_em: string
@@ -59,8 +92,10 @@ export type Database = {
           valor_atendimento: number | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           agendado_em?: string | null
+          avisado_proximo_em?: string | null
           barbearia_id: string
           concluido_em?: string | null
           criado_em?: string
@@ -75,6 +110,7 @@ export type Database = {
         }
         Update: {
           agendado_em?: string | null
+          avisado_proximo_em?: string | null
           barbearia_id?: string
           concluido_em?: string | null
           criado_em?: string
@@ -96,6 +132,122 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      funcionarios: {
+        Row: {
+          clients: number
+          commission: string
+          cpf: string
+          created_at: string
+          email: string
+          id: string
+          name: string
+          online: boolean
+          phone: string
+          rating: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clients?: number
+          commission?: string
+          cpf?: string
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          online?: boolean
+          phone?: string
+          rating?: string
+          role?: string
+          user_id?: string
+        }
+        Update: {
+          clients?: number
+          commission?: string
+          cpf?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          online?: boolean
+          phone?: string
+          rating?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_inscricoes: {
+        Row: {
+          auth: string
+          criado_em: string
+          endpoint: string
+          fila_id: string
+          id: string
+          p256dh: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          criado_em?: string
+          endpoint: string
+          fila_id: string
+          id?: string
+          p256dh: string
+        }
+        Update: {
+          auth?: string
+          criado_em?: string
+          endpoint?: string
+          fila_id?: string
+          id?: string
+          p256dh?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_inscricoes_fila_id_fkey"
+            columns: ["fila_id"]
+            isOneToOne: false
+            referencedRelation: "fila"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servicos: {
+        Row: {
+          category: string
+          color: string
+          created_at: string
+          duration_min: number
+          id: string
+          name: string
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          color?: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          name: string
+          price?: number
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          color?: string
+          created_at?: string
+          duration_min?: number
+          id?: string
+          name?: string
+          price?: number
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -131,7 +283,7 @@ export type Database = {
       fila_publica: { Args: { _slug: string }; Returns: Json }
       horarios_fila: { Args: { _dia: string; _slug: string }; Returns: Json }
       minha_barbearia: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           criado_em: string
           fila_aberta: boolean
@@ -147,6 +299,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      registrar_push: {
+        Args: {
+          _auth: string
+          _endpoint: string
+          _id: string
+          _p256dh: string
+          _token: string
+        }
+        Returns: undefined
       }
       reservar_fila:
         | {
@@ -169,6 +331,15 @@ export type Database = {
             Returns: Json
           }
       sair_fila: { Args: { _id: string; _token: string }; Returns: undefined }
+      servicos_fila: {
+        Args: { _slug: string }
+        Returns: {
+          category: string
+          duration_min: number
+          name: string
+          price: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
