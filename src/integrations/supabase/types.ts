@@ -80,6 +80,7 @@ export type Database = {
         Row: {
           agendado_em: string | null
           avisado_proximo_em: string | null
+          avisado_vez_em: string | null
           barbearia_id: string
           concluido_em: string | null
           criado_em: string
@@ -96,6 +97,7 @@ export type Database = {
         Insert: {
           agendado_em?: string | null
           avisado_proximo_em?: string | null
+          avisado_vez_em?: string | null
           barbearia_id: string
           concluido_em?: string | null
           criado_em?: string
@@ -111,6 +113,7 @@ export type Database = {
         Update: {
           agendado_em?: string | null
           avisado_proximo_em?: string | null
+          avisado_vez_em?: string | null
           barbearia_id?: string
           concluido_em?: string | null
           criado_em?: string
@@ -309,6 +312,10 @@ export type Database = {
           _token: string
         }
         Returns: undefined
+      }
+      reservar_aviso_fila: {
+        Args: { _barbearia_id: string; _evento: string }
+        Returns: Json
       }
       reservar_fila:
         | {

@@ -26,6 +26,7 @@ function FilaPainel() {
   const [copiado, setCopiado] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [origem, setOrigem] = useState("");
   useEffect(() => setOrigem(window.location.origin), []);
@@ -49,6 +50,7 @@ function FilaPainel() {
     setBusy(true);
     try {
       const resultado = await consultar({ data: { acao: "status", id, status: s } });
+      setAviso(resultado.aviso);
       if (!resultado.autorizado) { setBarb(null); setClientes([]); return; }
       await queryClient.invalidateQueries({ queryKey: ["financeiro-fila"] });
       await queryClient.invalidateQueries({ queryKey: ["dashboard-fila"] });
@@ -165,6 +167,8 @@ function FilaPainel() {
                 </ol>
               )}
             </Panel>
+
+            {aviso && <p role="status" className="mt-3 text-sm text-muted-foreground">{aviso}</p>}
 
             <Panel eyebrow="Horários reservados" title="Agendamentos" className="mt-5">
               {reservas.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Nenhum horário reservado.</p> : (

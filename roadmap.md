@@ -1,5 +1,8 @@
 # Fila online
 
+- [ ] Ligar Web Push ao Atender/Concluir, evitar avisos duplicados e excluir inscrições vencidas sem bloquear o atendimento.
+- [ ] Verificar criptografia, resultados no painel e o envio; confirmar entrega com celular bloqueado em aparelho real.
+
 - [x] Adicionar seleção de serviço no cadastro comum e na reserva; salvar e mostrar para o barbeiro, verificando os dois fluxos.
 
 - [x] Adicionar atalhos flutuantes branco para fila e azul para detalhes de pagamento; verificar abertura e leitura em computador e celular.

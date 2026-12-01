@@ -1,4 +1,1 @@
 project_id = "wkejgimupguabxrzukqc"
-
-[functions.avisar-proximo]
-verify_jwt = false

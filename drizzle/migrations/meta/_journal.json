@@ -29,6 +29,13 @@
       "when": 1795222342477,
       "tag": "0003_queue_completion_wallet",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796161133330,
+      "tag": "0004_queue_push_delivery_claims",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,13 @@ const normalizar = (s: string | null | undefined) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// Only the public VAPID key is intentionally returned to customers; private secrets stay in the handler.
+export const chavePublicaPush = createServerFn({ method: "GET" }).handler(async () => {
+  const { setResponseHeader } = await import("@tanstack/react-start/server");
+  setResponseHeader("Cache-Control", "no-store");
+  return { chave: process.env['VAPID_PUBLIC_KEY']?.trim() ?? null };
+});
+
 export const dadosDashboard = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -52,10 +59,12 @@ export const painelFila = createServerFn({ method: "POST" })
       ({ data: barb, error: bError } = await consultarBarbearia());
     }
     if (bError || !barb || !donoDaFila(userId, barb.owner_id)) throw new Error("Esta conta não tem acesso à fila da barbearia.");
+    let aviso: string | null = null;
+    let mudouFila = false;
     if (data.acao === "status") {
       if (!data.id || !data.status) throw new Error("Atendimento inválido.");
       if (data.status === "concluido") {
-        const { data: cliente, error: erroCliente } = await supabase.from("fila").select("servico").eq("id", data.id).eq("barbearia_id", barb.id).single();
+        const { data: cliente, error: erroCliente } = await supabase.from("fila").select("servico,agendado_em").eq("id", data.id).eq("barbearia_id", barb.id).single();
         if (erroCliente || !cliente) throw new Error("Atendimento não encontrado.");
 
         // 1) preço da tabela "servicos" (catálogo cadastrado na tela Serviços)
@@ -75,11 +84,21 @@ export const painelFila = createServerFn({ method: "POST" })
             : precoServico(cliente.servico);
 
         if (valor === null) throw new Error("O serviço deste atendimento não tem preço no catálogo.");
-        const { error } = await supabase.rpc("concluir_atendimento", { _id: data.id, _valor: valor });
+        const { data: concluido, error } = await supabase.rpc("concluir_atendimento", { _id: data.id, _valor: valor });
         if (error) throw new Error("Não foi possível concluir e registrar o atendimento na carteira.");
+        mudouFila = concluido === true && cliente.agendado_em === null;
       } else {
-        const { error } = await supabase.from("fila").update({ status: data.status }).eq("id", data.id).eq("barbearia_id", barb.id).eq("status", "aguardando");
+        const { data: atualizado, error } = await supabase.from("fila").update({ status: data.status }).eq("id", data.id).eq("barbearia_id", barb.id).eq("status", "aguardando").select("id,agendado_em").maybeSingle();
         if (error) throw new Error("Não foi possível atualizar o atendimento.");
+        mudouFila = !!atualizado && atualizado.agendado_em === null;
+      }
+      if (mudouFila) {
+        try {
+          const { avisarFila } = await import("./fila-push.server");
+          aviso = await avisarFila(supabase, barb.id, data.status === "atendendo" ? "proximo" : "vez", {
+            publicKey: process.env['VAPID_PUBLIC_KEY'], privateKey: process.env['VAPID_PRIVATE_KEY'], subject: process.env['VAPID_SUBJECT'],
+          });
+        } catch { aviso = "Aviso não enviado: falha no serviço de notificações. O atendimento foi atualizado."; }
       }
     }
     if (data.acao === "configurar") {
@@ -90,5 +109,5 @@ export const painelFila = createServerFn({ method: "POST" })
     }
     const { data: clientes, error } = await supabase.from("fila").select("id,nome,whatsapp,status,criado_em,agendado_em,servico").eq("barbearia_id", barb.id).in("status", ["aguardando", "atendendo"]).order("criado_em");
     if (error) throw new Error("Não foi possível carregar os clientes.");
-    return { autorizado: true as const, barb, clientes: clientes ?? [] };
+    return { autorizado: true as const, barb, clientes: clientes ?? [], aviso };
   });

@@ -10,6 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { diaSaoPaulo, horaReserva, reservaDisponivel, type HorarioFila } from "@/lib/fila-horarios";
 import { entradaComServico } from "@/lib/fila-servico";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useServerFn } from "@tanstack/react-start";
+import { chavePublicaPush } from "@/lib/fila-painel.functions";
 
 export const Route = createFileRoute("/fila_/$codigo")({
   head: () => ({
@@ -39,9 +41,6 @@ type Dados = {
 };
 type Minha = { id: string; token: string };
 
-// Chave PÚBLICA (a privada nunca vai aqui)
-const VAPID_PUBLIC_KEY = "BJ62bt7R0fGk0hZvV_fdeEyVAF1metoTQ4YrZYv3QxnWv-m6Nhzf43-HnZ8TV1wT54hVJSl8QsGUF09LzIfN5Fw";
-
 function chaveParaBytes(valor: string) {
   const chave = valor.trim();
   if (!/^[A-Za-z0-9_-]{87}$/.test(chave)) {
@@ -53,19 +52,27 @@ function chaveParaBytes(valor: string) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
+function mesmaChavePush(sub: PushSubscription, chave: Uint8Array) {
+  const atual = sub.options.applicationServerKey;
+  if (!atual) return false;
+  const bytes = new Uint8Array(atual);
+  return bytes.length === chave.length && bytes.every((b, i) => b === chave[i]);
+}
+
 async function registrarSub(sub: PushSubscription, m: { id: string; token: string }) {
   const j = sub.toJSON();
   const { error } = await (supabase as any).rpc("registrar_push", {
     _id: m.id,
     _token: m.token,
     _endpoint: j.endpoint,
-    _p256dh: j.keys?.p256dh,
-    _auth: j.keys?.auth,
+    _p256dh: j.keys?.['p256dh'],
+    _auth: j.keys?.['auth'],
   });
   if (error) throw error;
 }
 
 function FilaPublica() {
+  const obterChavePush = useServerFn(chavePublicaPush);
   const { codigo } = Route.useParams();
   const chave = `fila:${codigo}`;
   const [dados, setDados] = useState<Dados | null | undefined>(undefined);
@@ -161,8 +168,9 @@ function FilaPublica() {
         );
         return;
       }
-      if (VAPID_PUBLIC_KEY.startsWith("COLE")) {
-        setPushMensagem("A chave pública ainda não foi configurada no código.");
+      const { chave: chavePush } = await obterChavePush();
+      if (!chavePush) {
+        setPushMensagem("VAPID_PUBLIC_KEY não está disponível no servidor.");
         return;
       }
       const permissao = await Notification.requestPermission();
@@ -173,10 +181,12 @@ function FilaPublica() {
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
+      const bytesChave = chaveParaBytes(chavePush);
+      if (sub && !mesmaChavePush(sub, bytesChave)) { await sub.unsubscribe(); sub = null; }
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: chaveParaBytes(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+          applicationServerKey: bytesChave as unknown as BufferSource,
         });
       }
       await registrarSub(sub, minha);
@@ -200,12 +210,17 @@ function FilaPublica() {
         const reg = await navigator.serviceWorker.getRegistration("/sw.js");
         const sub = await reg?.pushManager.getSubscription();
         if (!sub) return;
+        const { chave: chavePush } = await obterChavePush();
+        if (!chavePush || !mesmaChavePush(sub, chaveParaBytes(chavePush))) {
+          if (ativa) { setPushAtivo(false); setPushMensagem("Ative os avisos novamente para atualizar a inscrição deste aparelho."); }
+          return;
+        }
         await registrarSub(sub, minha);
         if (ativa) { setPushAtivo(true); setPushMensagem("Avisos ativados. Você será notificado quando for o próximo."); }
       } catch {}
     })();
     return () => { ativa = false; };
-  }, [minha]);
+  }, [minha, obterChavePush]);
 
   const carregar = useCallback(async () => {
     const { data } = await supabase.rpc("fila_publica", { _slug: codigo });
