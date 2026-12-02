@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import googleG from "@/assets/google-g.png.asset.json";
+import nfcCard from "@/assets/nfc-google-avaliacao.png.asset.json";
 import { BarberNews } from "@/components/BarberNews";
 import { IndicadoresCarousel } from "@/components/IndicadoresCarousel";
 import { FloatingShortcuts } from "@/components/FloatingShortcuts";
@@ -519,6 +520,16 @@ export function PageHeader({
               aria-label="Google Meu Negócio"
             >
               <span className="text-xs text-muted-foreground">Perfil da barbearia</span>
+            </div>
+            <div className="relative mt-2 overflow-hidden rounded-md border border-border">
+              <img
+                src={nfcCard.url}
+                alt="Cartão NFC com o logotipo do Google e um celular mostrando avaliações"
+                className="h-32 w-full object-cover object-center sm:h-36"
+              />
+              <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-background/85 px-2 py-1 text-center text-[11px] font-semibold text-foreground shadow-soft backdrop-blur-sm">
+                Aproxime e avalie
+              </span>
             </div>
           </a>
 
