@@ -1,18 +1,24 @@
 import { useState } from "react";
-import { ArrowDownLeft, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ChevronDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatBRL, type Lancamento } from "@/lib/financeiro";
 import { useFinanceiro } from "@/hooks/use-financeiro";
 
+const LIMITE = 4;
+
 export function Lancamentos({ financeiro }: { financeiro: ReturnType<typeof useFinanceiro> }) {
+  const [expandido, setExpandido] = useState(false);
   const [selecionado, setSelecionado] = useState<Lancamento | null>(null);
+  const total = financeiro.lancamentos.length;
+  const visiveis = expandido ? financeiro.lancamentos : financeiro.lancamentos.slice(0, LIMITE);
+  const restantes = Math.max(0, total - LIMITE);
   return (
     <section className="glass-tint-panel mt-8 rounded-lg border border-border p-5 shadow-soft sm:p-6" aria-label="Carteira e lançamentos">
       <div><p className="text-xs font-semibold uppercase text-muted-foreground">Carteira</p><h2 className="mt-1 text-xl font-semibold">Lançamentos</h2></div>
       {financeiro.erro && <p role="alert" className="mt-2 text-sm text-destructive">{financeiro.erro}</p>}
-      <div className="mt-3 divide-y divide-border">
-        {!financeiro.pronto ? <p className="py-6 text-sm text-muted-foreground">Carregando lançamentos…</p> : financeiro.lancamentos.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Nenhum atendimento lançado.</p> : financeiro.lancamentos.map((item) => (
+      <div id="lista-lancamentos" className="mt-3 divide-y divide-border">
+        {!financeiro.pronto ? <p className="py-6 text-sm text-muted-foreground">Carregando lançamentos…</p> : financeiro.lancamentos.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Nenhum atendimento lançado.</p> : visiveis.map((item) => (
           <div key={item.id} className="flex flex-wrap items-center gap-3 py-4">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><ArrowDownLeft size={17} /></span>
             <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{item.descricao}</p><p className="text-xs text-muted-foreground">{new Date(item.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</p></div>
@@ -23,6 +29,19 @@ export function Lancamentos({ financeiro }: { financeiro: ReturnType<typeof useF
           </div>
         ))}
       </div>
+      {financeiro.pronto && restantes > 0 && (
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={expandido}
+          aria-controls="lista-lancamentos"
+          onClick={() => setExpandido((aberto) => !aberto)}
+          className="mt-2 w-full justify-center gap-2 rounded-lg border border-border/70 bg-background/40 text-sm font-semibold text-foreground hover:bg-background/70"
+        >
+          {expandido ? "Mostrar menos" : `Mostrar mais ${restantes} ${restantes === 1 ? "lançamento" : "lançamentos"}`}
+          <ChevronDown size={16} aria-hidden="true" className={expandido ? "rotate-180 transition-transform" : "transition-transform"} />
+        </Button>
+      )}
       <Dialog open={selecionado !== null} onOpenChange={(open) => { if (!open && !financeiro.excluindo) setSelecionado(null); }}>
         <DialogContent className="rounded-lg">
           <DialogTitle>Excluir lançamento?</DialogTitle>
