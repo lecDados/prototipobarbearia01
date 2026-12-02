@@ -11,10 +11,10 @@ export function IndicadoresCarousel() {
   const { saldo, entradas, saidas } = useFinanceiro();
   const resumo = useDashboard();
   const indicadores = [
-    { label: "Entradas registradas", value: formatBRL(entradas), detail: "Lançamentos da carteira", Icon: CircleDollarSign, tone: "border-pro-border/40 bg-pro/15", accent: "text-highlight" },
-    { label: "Saídas registradas", value: formatBRL(saidas), detail: "Despesas da carteira", Icon: PackageSearch, tone: "border-chart-1/30 bg-chart-1/10", accent: "text-chart-1" },
-    { label: "Agendamentos", value: String(resumo.agenda.length), detail: `${resumo.agendamentosHoje} horários hoje`, Icon: Boxes, tone: "border-success/30 bg-success/10", accent: "text-success" },
-    { label: "Saldo da carteira", value: formatBRL(saldo), detail: "Lançamentos registrados", Icon: WalletCards, tone: "border-queue-action/40 bg-queue-action/15", accent: "text-surface-dark-foreground" },
+    { label: "Entradas registradas", value: formatBRL(entradas), detail: "Lançamentos da carteira", Icon: CircleDollarSign, tone: "border-ind-entradas-border bg-ind-entradas", accent: "text-highlight" },
+    { label: "Saídas registradas", value: formatBRL(saidas), detail: "Despesas da carteira", Icon: PackageSearch, tone: "border-ind-saidas-border bg-ind-saidas", accent: "text-chart-1" },
+    { label: "Agendamentos", value: String(resumo.agenda.length), detail: `${resumo.agendamentosHoje} horários hoje`, Icon: Boxes, tone: "border-ind-agenda-border bg-ind-agenda", accent: "text-success" },
+    { label: "Saldo da carteira", value: formatBRL(saldo), detail: "Lançamentos registrados", Icon: WalletCards, tone: "border-ind-saldo-border bg-ind-saldo", accent: "text-surface-dark-foreground" },
   ];
 
   useEffect(() => {
