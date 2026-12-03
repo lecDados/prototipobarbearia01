@@ -52,6 +52,7 @@ export type Database = {
           due_date: string
           id: string
           name: string
+          pago_em: string | null
           status: string
           user_id: string
         }
@@ -62,6 +63,7 @@ export type Database = {
           due_date: string
           id?: string
           name: string
+          pago_em?: string | null
           status?: string
           user_id?: string
         }
@@ -71,6 +73,7 @@ export type Database = {
           due_date?: string
           id?: string
           name?: string
+          pago_em?: string | null
           status?: string
           user_id?: string
         }
@@ -181,6 +184,48 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      pagamentos_funcionarios: {
+        Row: {
+          created_at: string
+          funcionario_id: string | null
+          funcionario_nome: string
+          id: string
+          pago_em: string
+          tipo: string
+          user_id: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          funcionario_id?: string | null
+          funcionario_nome: string
+          id?: string
+          pago_em?: string
+          tipo?: string
+          user_id?: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          funcionario_id?: string | null
+          funcionario_nome?: string
+          id?: string
+          pago_em?: string
+          tipo?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_funcionarios_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       push_inscricoes: {
         Row: {
