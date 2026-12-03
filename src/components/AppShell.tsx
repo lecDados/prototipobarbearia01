@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import googleG from "@/assets/google-g.png.asset.json";
-import nfcCard from "@/assets/nfc-google-avaliacao.png.asset.json";
 import { BarberNews } from "@/components/BarberNews";
 import { IndicadoresCarousel } from "@/components/IndicadoresCarousel";
 import { FloatingShortcuts } from "@/components/FloatingShortcuts";
@@ -60,15 +59,14 @@ export function AppShell({
   const [whatsPro, setWhatsPro] = useState(false);
   return (
     <main className="relative min-h-screen overflow-hidden px-4 pb-12 pt-4 sm:px-7 lg:px-10">
-      <FlowLines />
       <header className="relative z-40 mx-auto flex max-w-7xl items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             aria-label="Abrir menu"
             onClick={() => setMenuOpen(true)}
-            className="liquid-button glass-strong inline-flex h-12 w-12 items-center justify-center border border-border text-primary shadow-soft transition hover:text-chart-1 active:scale-[0.97]"
+            className="inline-flex h-11 w-[72px] items-center justify-center rounded-full bg-secondary text-foreground transition hover:bg-muted active:scale-[0.97]"
           >
-            <Menu size={21} strokeWidth={2.2} />
+            <Menu size={20} strokeWidth={2} />
           </button>
           <Link to="/" className="hidden sm:block">
             <p className="text-sm font-semibold">Black Studio</p>
@@ -77,11 +75,11 @@ export function AppShell({
         </div>
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <div className="glass-strong flex h-10 items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 shadow-soft">
-            <div className="bg-gradient-brand flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-primary-foreground">
+          <div className="flex h-11 items-center gap-2 rounded-full bg-secondary py-1 pl-1 pr-1 sm:pr-4">
+            <div className="bg-gradient-brand flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-primary-foreground">
               VB
             </div>
-            <span className="text-xs font-semibold">Vanio</span>
+            <span className="hidden text-xs font-semibold sm:inline">Vanio</span>
           </div>
         </div>
       </header>
@@ -90,7 +88,7 @@ export function AppShell({
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-foreground/15 backdrop-blur-sm"
+          className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm"
           onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
@@ -277,7 +275,7 @@ function NotificationBell() {
       <button
         aria-label="Notificações"
         onClick={() => setOpen((v) => !v)}
-        className="glass-strong relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-muted-foreground shadow-soft transition hover:text-foreground"
+        className="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-foreground transition hover:bg-muted"
       >
         <Bell size={18} />
         {notifications.length > 0 && (
@@ -521,16 +519,6 @@ export function PageHeader({
             >
               <span className="text-xs text-muted-foreground">Perfil da barbearia</span>
             </div>
-            <div className="relative mt-2 overflow-hidden rounded-md border border-border">
-              <img
-                src={nfcCard.url}
-                alt="Cartão NFC com o logotipo do Google e um celular mostrando avaliações"
-                className="h-32 w-full object-cover object-center sm:h-36"
-              />
-              <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-background/85 px-2 py-1 text-center text-[11px] font-semibold text-foreground shadow-soft backdrop-blur-sm">
-                Aproxime e avalie
-              </span>
-            </div>
           </a>
 
         </div>
@@ -541,7 +529,7 @@ export function PageHeader({
       <div className="animate-float-in flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase text-muted-foreground">{eyebrow}</p>
-          <h1 className="text-gradient-brand mt-1 text-4xl font-semibold sm:text-5xl">{title}</h1>
+          <h1 className="text-gradient-brand mt-1 text-3xl font-light sm:text-4xl">{title}</h1>
         </div>
         {action}
       </div>
