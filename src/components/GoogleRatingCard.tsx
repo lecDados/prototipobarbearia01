@@ -1,5 +1,4 @@
 import { ArrowUpRight, Nfc } from "lucide-react";
-import googleG from "@/assets/google-g.png.asset.json";
 import {
   distribuicaoAvaliacoes,
   formatarMedia,
@@ -22,7 +21,6 @@ export function GoogleRatingCard() {
     >
       <div className="p-4">
         <div className="flex items-center gap-2">
-          <img src={googleG.url} alt="" className="h-5 w-5 shrink-0 object-contain" />
           <p className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">
             Google Meu Negócio
           </p>
