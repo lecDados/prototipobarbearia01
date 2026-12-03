@@ -99,6 +99,10 @@
   --color-rating-2: var(--rating-2);
   --color-rating-1: var(--rating-1);
   --color-rating-track: var(--rating-track);
+  --color-brand-edge: var(--brand-edge);
+  --color-brand-card-foreground: var(--brand-card-foreground);
+  --color-brand-card-muted: var(--brand-card-muted);
+  --color-brand-chip: var(--brand-chip);
   --font-sans: var(--font-interface);
   --shadow-soft: var(--shadow-soft);
   --shadow-glow: var(--shadow-glow);
@@ -113,6 +117,10 @@
 
   --floating-queue: oklch(0.966 0.004 106);
   --floating-queue-foreground: oklch(0.218 0 90);
+  --brand-edge: oklch(0.218 0 90 / 12%);
+  --brand-card-foreground: oklch(0.218 0 90);
+  --brand-card-muted: oklch(0.45 0 90);
+  --brand-chip: oklch(0.218 0 90 / 8%);
   --earnings-card: oklch(0.27 0.02 140);
   --income-card: oklch(0.27 0.02 274);
   --expenses-card: oklch(0.27 0.02 339);
@@ -216,6 +224,12 @@
 
   .bg-gradient-brand {
     background-image: linear-gradient(120deg, #c9d6c4 0%, #e6ea9a 52%, #cfd6f0 100%);
+  }
+
+  /* Cartão com a mesma cor do balão flutuante: tinta escura sobre o degradê claro */
+  .brand-card {
+    color: var(--brand-card-foreground);
+    --muted-foreground: var(--brand-card-muted);
   }
 
   /* Banner grande (cartão em degradê da referência) */

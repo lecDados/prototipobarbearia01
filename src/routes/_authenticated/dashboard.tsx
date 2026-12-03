@@ -104,8 +104,8 @@ function Dashboard() {
           showHighlights
           highlightsExtra={
             <StatCard
-              color="income"
-              item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-chart-3", fill: "bg-chart-3/20" }}
+              color="brand"
+              item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-brand-card-foreground", fill: "bg-brand-chip" }}
             />
           }
         />

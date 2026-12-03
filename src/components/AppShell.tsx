@@ -575,11 +575,12 @@ export type StatItem = {
   fill: string;
 };
 
-export function StatCard({ item, index = 0, color }: { item: StatItem; index?: number; color?: "earnings" | "income" | "expenses" }) {
+export function StatCard({ item, index = 0, color }: { item: StatItem; index?: number; color?: "earnings" | "income" | "expenses" | "brand" }) {
   const surfaces = {
     earnings: "glass-panel border-border",
     income: "glass-strong border-border",
     expenses: "glass-panel border-border",
+    brand: "bg-gradient-brand brand-card border-brand-edge",
   };
   return (
     <article
