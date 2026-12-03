@@ -35,6 +35,7 @@
 - [x] Verificar navegação do carrossel e disposição em telas pequenas e grandes.
 - [x] Remover o card selecionado de saldo líquido do resumo financeiro.
 - [x] Trocar a posição do card de agendamentos com Ganhos de hoje.
+- [x] Mostrar nota 4,8 com barras de distribuição por estrelas e logo do Google no card do painel.
 
 # Agendamento na fila
 

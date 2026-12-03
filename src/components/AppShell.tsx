@@ -16,7 +16,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import googleG from "@/assets/google-g.png.asset.json";
+import { GoogleRatingCard } from "@/components/GoogleRatingCard";
 import { BarberNews } from "@/components/BarberNews";
 import { IndicadoresCarousel } from "@/components/IndicadoresCarousel";
 import { FloatingShortcuts } from "@/components/FloatingShortcuts";
@@ -496,32 +496,7 @@ export function PageHeader({
         <div className="grid min-w-0 items-start gap-4 py-1 text-foreground min-[560px]:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)]">
         <div className="w-full max-w-64">
 
-          <a
-            href="https://business.google.com"
-            target="_blank"
-            rel="noreferrer"
-            className="glass-strong block rounded-lg border border-border p-2.5 shadow-soft transition hover:border-chart-1/50 active:scale-[0.99]"
-          >
-            <div className="flex items-center gap-2">
-              <img
-                src={googleG.url}
-                alt="Google"
-                className="h-7 w-7 shrink-0 rounded-lg bg-background object-contain p-1"
-              />
-              <p className="min-w-0 text-xs font-semibold">Google Meu Negócio</p>
-              <ArrowUpRight
-                size={16}
-                className="ml-auto shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </div>
-            <div
-              className="mt-1.5 flex flex-wrap items-center gap-1"
-              aria-label="Google Meu Negócio"
-            >
-              <span className="text-xs text-muted-foreground">Perfil da barbearia</span>
-            </div>
-          </a>
+          <GoogleRatingCard />
 
           {highlightsExtra && <div className="mt-3">{highlightsExtra}</div>}
 
