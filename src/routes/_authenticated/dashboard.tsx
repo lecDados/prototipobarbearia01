@@ -98,7 +98,17 @@ function Dashboard() {
   return (
     <AppShell>
       <div className="mx-auto max-w-7xl">
-        <PageHeader eyebrow="Visão geral e financeiro" title="Dashboard" showHighlights />
+        <PageHeader
+          eyebrow="Visão geral e financeiro"
+          title="Dashboard"
+          showHighlights
+          highlightsExtra={
+            <StatCard
+              color="income"
+              item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-chart-3", fill: "bg-chart-3/20" }}
+            />
+          }
+        />
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCombo
             className="sm:col-span-2 xl:col-span-3"
@@ -113,8 +123,7 @@ function Dashboard() {
             item={{ label: "Ganhos de hoje", value: total(financeiro.ganhosHoje), note: "Serviços", icon: CircleDollarSign, tone: "text-success", fill: "bg-success/15" }}
           />
         </section>
-        <section className="mt-5 grid gap-4 sm:grid-cols-2" aria-label="Resumo financeiro">
-          <StatCard color="income" item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-chart-3", fill: "bg-chart-3/20" }} />
+        <section className="mt-5 grid gap-4" aria-label="Resumo financeiro">
           <StatCard color="expenses" item={{ label: "Saídas", value: total(financeiro.saidas), note: "Despesas", icon: WalletCards, tone: "text-chart-1", fill: "bg-chart-1/20" }} />
         </section>
         <Lancamentos financeiro={financeiro} />

@@ -135,7 +135,7 @@ export function pagamentosPorMes(pagamentos: Pagamento[], hoje: string, quantida
   let mes = Number(hoje.slice(5, 7));
   const meses: { chave: string; rotulo: string }[] = [];
   for (let i = 0; i < quantidade; i++) {
-    meses.unshift({ chave: `${ano}-${String(mes).padStart(2, "0")}`, rotulo: MESES_CURTOS[mes - 1] });
+    meses.unshift({ chave: `${ano}-${String(mes).padStart(2, "0")}`, rotulo: MESES_CURTOS[mes - 1] ?? "" });
     mes -= 1;
     if (mes === 0) {
       mes = 12;
@@ -153,8 +153,8 @@ export function pagamentosPorMes(pagamentos: Pagamento[], hoje: string, quantida
 export function iniciais(nome: string) {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return "?";
-  const primeira = partes[0][0] ?? "";
-  const segunda = partes.length > 1 ? (partes[partes.length - 1][0] ?? "") : (partes[0][1] ?? "");
+  const primeira = (partes[0] ?? "")[0] ?? "";
+  const segunda = partes.length > 1 ? ((partes[partes.length - 1] ?? "")[0] ?? "") : ((partes[0] ?? "")[1] ?? "");
   return (primeira + segunda).toUpperCase();
 }
 
@@ -187,7 +187,7 @@ export function digitar(atual: string, tecla: string) {
 
 export function mostrarDigitado(texto: string) {
   if (texto === "") return "0";
-  const [inteiro, decimal] = texto.split(",");
+  const [inteiro = "", decimal] = texto.split(",");
   const agrupado = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return texto.includes(",") ? `${agrupado},${decimal ?? ""}` : agrupado;
 }

@@ -482,11 +482,13 @@ export function PageHeader({
   title,
   action,
   showHighlights = false,
+  highlightsExtra,
 }: {
   eyebrow: string;
   title: string;
   action?: ReactNode;
   showHighlights?: boolean;
+  highlightsExtra?: ReactNode;
 }) {
   return (
     <div className="mt-10">
@@ -520,6 +522,8 @@ export function PageHeader({
               <span className="text-xs text-muted-foreground">Perfil da barbearia</span>
             </div>
           </a>
+
+          {highlightsExtra && <div className="mt-3">{highlightsExtra}</div>}
 
         </div>
         <IndicadoresCarousel />
@@ -599,7 +603,7 @@ export type StatItem = {
 export function StatCard({ item, index = 0, color }: { item: StatItem; index?: number; color?: "earnings" | "income" | "expenses" }) {
   const surfaces = {
     earnings: "glass-panel border-border",
-    income: "glass-panel border-border",
+    income: "glass-strong border-border",
     expenses: "glass-panel border-border",
   };
   return (

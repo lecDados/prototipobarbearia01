@@ -375,7 +375,7 @@ export function FormPagarFuncionario({
   ocupado: boolean;
   onPagar: (pagamento: { funcionario: Funcionario; valor: number; tipo: TipoPagamento }) => void;
 }) {
-  const [selecionado, setSelecionado] = useState<string | null>(funcionarios.length === 1 ? funcionarios[0].id : null);
+  const [selecionado, setSelecionado] = useState<string | null>(funcionarios.length === 1 ? funcionarios[0]?.id ?? null : null);
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<TipoPagamento>("salario");
 
