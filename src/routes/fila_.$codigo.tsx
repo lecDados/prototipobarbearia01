@@ -12,6 +12,7 @@ import { entradaComServico } from "@/lib/fila-servico";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useServerFn } from "@tanstack/react-start";
 import { chavePublicaPush } from "@/lib/fila-painel.functions";
+import { PlanosMensaisCard, PromocoesCard } from "@/components/PlanosBarbearia";
 
 export const Route = createFileRoute("/fila_/$codigo")({
   head: () => ({
@@ -298,7 +299,10 @@ function FilaPublica() {
     <Tela>
       <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Fila online</p>
       <h1 className="mt-1 text-2xl font-semibold">{dados.nome}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{dados.clientes.length} na fila agora</p>
+      <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground shadow-soft">
+        <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+        {dados.clientes.length} na fila agora
+      </p>
 
       {reserva ? (
         <div className="mt-5 rounded-lg bg-primary/10 p-5">
@@ -330,8 +334,9 @@ function FilaPublica() {
           <Button onClick={sair} variant="ghost" className="mt-4 h-11 w-full bg-glass/25 text-primary-foreground hover:bg-glass/30 hover:text-primary-foreground">Sair da fila</Button>
         </div>
       ) : dados.aberta ? (
-        <form onSubmit={entrar} className="mt-5 space-y-3">
-          <input required maxLength={60} placeholder="Seu nome" value={nome} onChange={(e) => setNome(e.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-3 text-base" />
+        <form onSubmit={entrar} className="mt-5 space-y-3 rounded-2xl bg-card p-4 shadow-soft sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Cadastro</p>
+          <input required maxLength={60} placeholder="Seu nome" value={nome} onChange={(e) => setNome(e.target.value)} className="w-full rounded-xl border border-input bg-background px-3 py-3 text-base" />
           <input required inputMode="tel" placeholder="WhatsApp com DDD" value={whats} onChange={(e) => setWhats(e.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-3 text-base" />
           <div className="space-y-2">
             <label htmlFor="servico-cliente" className="block text-sm font-medium">Tipo de serviço</label>
@@ -359,10 +364,10 @@ function FilaPublica() {
               )}
             </div>
           )}
-          <Button type="submit" disabled={busy || !servico || (agendar && !reservaDisponivel(horarios, inicio))} className="h-12 w-full text-base font-semibold">{busy ? (agendar ? "Reservando…" : "Entrando…") : agendar ? "Reservar horário" : "Entrar na fila"}</Button>
+          <Button type="submit" disabled={busy || !servico || (agendar && !reservaDisponivel(horarios, inicio))} className="bg-gradient-brand h-12 w-full text-base font-semibold text-primary-foreground shadow-glow">{busy ? (agendar ? "Reservando…" : "Entrando…") : agendar ? "Reservar horário" : "Entrar na fila"}</Button>
         </form>
       ) : (
-        <p className="mt-5 rounded-lg bg-muted p-4 text-center text-sm">A fila está fechada no momento.</p>
+        <p className="mt-5 rounded-2xl bg-card p-5 text-center text-sm shadow-soft">A fila está fechada no momento.</p>
       )}
       {minha && (
         <div className="mt-4 space-y-2">
@@ -392,8 +397,11 @@ function FilaPublica() {
 
       {erro && <p role="alert" className="mt-3 text-sm text-destructive">{erro}</p>}
 
+      <PlanosMensaisCard />
+      <PromocoesCard />
+
       {dados.clientes.length > 0 && (
-        <ol className="mt-6 divide-y divide-border rounded-xl bg-card">
+        <ol className="mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-soft">
           {dados.clientes.map((c, i) => (
             <li key={c.id} className={`flex items-center gap-3 px-4 py-3 text-sm ${c.id === minha?.id ? "font-semibold text-primary" : ""}`}>
               <span className="w-6 text-muted-foreground">{i + 1}º</span>
