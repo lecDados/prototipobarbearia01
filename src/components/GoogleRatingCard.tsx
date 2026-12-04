@@ -16,7 +16,7 @@ export function GoogleRatingCard() {
       href="https://business.google.com"
       target="_blank"
       rel="noreferrer"
-      className="glass-strong block overflow-hidden rounded-2xl border border-border shadow-soft transition hover:border-foreground/20 active:scale-[0.99]"
+      className="glass-strong relative z-10 block overflow-hidden rounded-2xl border border-border shadow-soft transition hover:border-foreground/20 active:scale-[0.99]"
       aria-label={`Google Meu Negócio: ${formatarMedia(media)} de 5 estrelas em ${total} avaliações`}
     >
       <div className="p-4">

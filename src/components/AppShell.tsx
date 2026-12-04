@@ -498,7 +498,7 @@ export function PageHeader({
 
           <GoogleRatingCard />
 
-          {highlightsExtra && <div className="mt-3">{highlightsExtra}</div>}
+          {highlightsExtra && <div className="relative z-0 -mt-6">{highlightsExtra}</div>}
 
         </div>
         <IndicadoresCarousel />
@@ -575,7 +575,7 @@ export type StatItem = {
   fill: string;
 };
 
-export function StatCard({ item, index = 0, color }: { item: StatItem; index?: number; color?: "earnings" | "income" | "expenses" | "brand" }) {
+export function StatCard({ item, index = 0, color, className = "" }: { item: StatItem; index?: number; color?: "earnings" | "income" | "expenses" | "brand"; className?: string }) {
   const surfaces = {
     earnings: "glass-panel border-border",
     income: "glass-strong border-border",
@@ -584,7 +584,7 @@ export function StatCard({ item, index = 0, color }: { item: StatItem; index?: n
   };
   return (
     <article
-      className={`animate-float-in rounded-lg border p-5 shadow-soft ${color ? surfaces[color] : "glass-panel border-border"}`}
+      className={`animate-float-in rounded-lg border p-5 shadow-soft ${color ? surfaces[color] : "glass-panel border-border"} ${className}`}
       style={{ animationDelay: `${100 + index * 70}ms` }}
     >
       <div

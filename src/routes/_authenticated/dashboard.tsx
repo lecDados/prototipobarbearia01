@@ -105,6 +105,7 @@ function Dashboard() {
           highlightsExtra={
             <StatCard
               color="brand"
+              className="pt-11"
               item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-brand-card-foreground", fill: "bg-brand-chip" }}
             />
           }
