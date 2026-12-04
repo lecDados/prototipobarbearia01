@@ -288,7 +288,7 @@ function FilaPublica() {
     carregar();
   }
 
-  if (dados === undefined || !identificada) return <Tela><p className="text-center text-sm text-muted-foreground">Carregando…</p></Tela>;
+  if (dados === undefined || !identificada) return <TelaCarregando />;
   if (dados === null) return <Tela><p className="text-center text-sm">Fila não encontrada. Confira o link.</p></Tela>;
 
   const aFrente = minhaPos;
@@ -403,6 +403,17 @@ function FilaPublica() {
           ))}
         </ol>
       )}
+    </Tela>
+  );
+}
+
+function TelaCarregando() {
+  return (
+    <Tela>
+      <div className="flex min-h-[70svh] flex-col items-center justify-center">
+        <p role="status" className="sr-only">Carregando…</p>
+        <p aria-hidden="true" className="text-shine text-center text-4xl font-semibold tracking-tight sm:text-5xl">Fila online</p>
+      </div>
     </Tela>
   );
 }

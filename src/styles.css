@@ -301,6 +301,44 @@
   }
 }
 
+/* Título de carregamento: luz passando por cima das letras (cores da própria tela) */
+@utility text-shine {
+  background-image: linear-gradient(
+    100deg,
+    var(--primary) 0%,
+    var(--primary) 38%,
+    var(--foreground) 50%,
+    var(--primary) 62%,
+    var(--primary) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px color-mix(in oklab, var(--primary) 26%, transparent));
+  animation: text-shine 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes text-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shine {
+    background-image: none;
+    color: var(--primary);
+    filter: none;
+    animation: none;
+  }
+}
+
 @keyframes float-in {
   from {
     opacity: 0;
