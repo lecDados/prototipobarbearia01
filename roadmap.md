@@ -1,5 +1,7 @@
 # Fila online
 
+- [ ] Adicionar Personalizar no painel do barbeiro, salvar planos e promoções por conta e verificar atualização pública.
+
 - [x] Ligar Web Push ao Atender/Concluir, evitar avisos duplicados e excluir inscrições vencidas sem bloquear o atendimento.
 - [x] Verificar criptografia, tratamento dos envios e resultados no painel com clientes reais de teste.
 - [ ] Confirmar entrega no celular com navegador fechado e tela bloqueada: depende de aparelho real com avisos ativados e da versão publicada.

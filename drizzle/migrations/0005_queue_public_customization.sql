@@ -1,0 +1,4 @@
+ALTER TABLE public.barbearias ADD COLUMN personalizacao jsonb NOT NULL DEFAULT '{"basico":{"nome":"Plano básico","preco":80,"beneficios":["Até 2 cortes","Barba"]},"pro":{"nome":"Plano Pro","preco":120,"beneficios":["Até 3 cortes","Até 2 barbas","Acabamento"]},"selo":"Mais escolhido","promocao":{"titulo":"Promoções e anúncios","texto":"Ofertas e novidades da barbearia aparecem aqui."}}'::jsonb;
+CREATE OR REPLACE FUNCTION public.personalizacao_fila(_slug text) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT personalizacao FROM public.barbearias WHERE slug = _slug LIMIT 1 $$;
+REVOKE ALL ON FUNCTION public.personalizacao_fila(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.personalizacao_fila(text) TO anon, authenticated, service_role;

@@ -22,6 +22,7 @@ export type Database = {
           minutos_por_cliente: number
           nome: string
           owner_id: string
+          personalizacao: NonNullable<Json>
           slug: string
         }
         ComputedFields: never
@@ -32,6 +33,7 @@ export type Database = {
           minutos_por_cliente?: number
           nome?: string
           owner_id: string
+          personalizacao?: NonNullable<Json>
           slug: string
         }
         Update: {
@@ -41,6 +43,7 @@ export type Database = {
           minutos_por_cliente?: number
           nome?: string
           owner_id?: string
+          personalizacao?: NonNullable<Json>
           slug?: string
         }
         Relationships: []
@@ -339,6 +342,7 @@ export type Database = {
           minutos_por_cliente: number
           nome: string
           owner_id: string
+          personalizacao: NonNullable<Json>
           slug: string
         }
         SetofOptions: {
@@ -348,6 +352,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      personalizacao_fila: { Args: { _slug: string }; Returns: Json }
       registrar_push: {
         Args: {
           _auth: string

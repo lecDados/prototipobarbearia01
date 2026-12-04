@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useServerFn } from "@tanstack/react-start";
 import { chavePublicaPush } from "@/lib/fila-painel.functions";
 import { PlanosMensaisCard, PromocoesCard } from "@/components/PlanosBarbearia";
+import { lerPersonalizacao, personalizacaoPadrao } from "@/lib/personalizacao";
 
 export const Route = createFileRoute("/fila_/$codigo")({
   head: () => ({
@@ -77,6 +78,7 @@ function FilaPublica() {
   const { codigo } = Route.useParams();
   const chave = `fila:${codigo}`;
   const [dados, setDados] = useState<Dados | null | undefined>(undefined);
+  const [personalizacao, setPersonalizacao] = useState(personalizacaoPadrao);
   const [minha, setMinha] = useState<Minha | null>(null);
   const [nome, setNome] = useState("");
   const [whats, setWhats] = useState("");
@@ -227,6 +229,18 @@ function FilaPublica() {
     const { data } = await supabase.rpc("fila_publica", { _slug: codigo });
     setDados((data as Dados | null) ?? null);
   }, [codigo]);
+
+  const carregarPersonalizacao = useCallback(async () => {
+    const { data, error } = await supabase.rpc("personalizacao_fila", { _slug: codigo });
+    if (!error) setPersonalizacao(lerPersonalizacao(data));
+  }, [codigo]);
+  useEffect(() => {
+    void carregarPersonalizacao();
+    const timer = setInterval(carregarPersonalizacao, 10000);
+    const aoFocar = () => void carregarPersonalizacao();
+    window.addEventListener("focus", aoFocar);
+    return () => { clearInterval(timer); window.removeEventListener("focus", aoFocar); };
+  }, [carregarPersonalizacao]);
 
   useEffect(() => {
     carregar();
@@ -397,8 +411,8 @@ function FilaPublica() {
 
       {erro && <p role="alert" className="mt-3 text-sm text-destructive">{erro}</p>}
 
-      <PlanosMensaisCard />
-      <PromocoesCard />
+      <PlanosMensaisCard conteudo={personalizacao} />
+      <PromocoesCard conteudo={personalizacao} />
 
       {dados.clientes.length > 0 && (
         <ol className="mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-soft">

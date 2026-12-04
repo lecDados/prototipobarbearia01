@@ -8,13 +8,15 @@ import { painelFila } from "@/lib/fila-painel.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { PersonalizarFila } from "@/components/PersonalizarFila";
+import { lerPersonalizacao } from "@/lib/personalizacao";
 
 export const Route = createFileRoute("/_authenticated/fila")({
   head: () => pageHead("Fila online", "Gerencie a fila de espera online da barbearia em tempo real."),
   component: FilaPainel,
 });
 
-type Barbearia = { id: string; slug: string; fila_aberta: boolean; minutos_por_cliente: number };
+type Barbearia = { id: string; slug: string; fila_aberta: boolean; minutos_por_cliente: number; personalizacao: unknown };
 type Cliente = { id: string; nome: string; whatsapp: string; status: string; criado_em: string; agendado_em: string | null; servico: string | null };
 
 function FilaPainel() {
@@ -118,6 +120,7 @@ function FilaPainel() {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+              <PersonalizarFila valor={lerPersonalizacao(barb.personalizacao)} onSaved={() => void carregar()} />
               <span className="min-w-0 basis-full break-all text-sm text-muted-foreground sm:flex-1 sm:basis-auto">{link}</span>
               <Button
                 onClick={async () => {

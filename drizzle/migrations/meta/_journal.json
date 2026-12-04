@@ -36,6 +36,13 @@
       "when": 1796161133330,
       "tag": "0004_queue_push_delivery_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796423679417,
+      "tag": "0005_queue_public_customization",
+      "breakpoints": true
     }
   ]
 }

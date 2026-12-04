@@ -3,6 +3,19 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { donoDaFila, novaBarbearia } from "./fila-permissao";
 import { precoServico } from "./servicos";
+import { personalizacaoSchema } from "./personalizacao";
+
+export const salvarPersonalizacao = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(personalizacaoSchema)
+  .handler(async ({ data, context }) => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { data: salvo, error } = await context.supabase.from("barbearias")
+      .update({ personalizacao: data }).eq("owner_id", context.userId).select("id").single();
+    if (error || !salvo) throw new Error("Não foi possível salvar a personalização.");
+    return { salvo: true };
+  });
 
 // compara nomes sem diferença de maiúsculas, acentos ou espaços
 const normalizar = (s: string | null | undefined) =>
@@ -47,7 +60,7 @@ export const painelFila = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     const { supabase, userId } = context;
     const consultarBarbearia = () => supabase.from("barbearias")
-      .select("id,owner_id,slug,fila_aberta,minutos_por_cliente")
+      .select("id,owner_id,slug,fila_aberta,minutos_por_cliente,personalizacao")
       .eq("owner_id", userId).maybeSingle();
     let { data: barb, error: bError } = await consultarBarbearia();
     if (bError) throw new Error("Não foi possível consultar a barbearia.");

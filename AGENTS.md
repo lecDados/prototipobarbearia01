@@ -13,6 +13,8 @@
 
 ## Project architecture
 
+- Store public plan and promotion customization on the owner-scoped barbershop row; authenticated saves use RLS and public reads expose only customization through a slug-scoped RPC, so customer pages never read account data.
+
 - Each menu module has its own route sharing the AppShell component (menu + header), so pages are linkable and SEO-distinct.
 - The management chat is a single-session, local intent assistant; it reads the demo metrics and gates chat-based mutations behind Pro messaging.
 - Dashboard alone opts into the shared header highlight area; BarberNews preserves its dark animated frame but contains social links and typed management shortcuts, not news content.
