@@ -133,7 +133,7 @@ function Dashboard() {
               <Link
                 to="/assinantes"
                 aria-label="Ir para a seção de assinantes"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-edge bg-brand-chip text-brand-card-foreground transition hover:border-brand-card-foreground/30"
               >
                 <ArrowUpRight size={17} />
               </Link>
