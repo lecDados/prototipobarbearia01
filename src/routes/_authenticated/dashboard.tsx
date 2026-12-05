@@ -1,3 +1,4 @@
+import { PlanejamentosCard } from "@/components/PlanejamentosCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, CircleDollarSign, Clock3, Crown, Users, WalletCards } from "lucide-react";
 import { AppShell, PageHeader, Panel, StatCard, StatCombo, pageHead } from "@/components/AppShell";
@@ -171,12 +172,7 @@ function Dashboard() {
             <Button asChild variant="outline" className="mt-4 border-surface-dark-border bg-transparent text-surface-dark-foreground hover:bg-surface-dark-hover hover:text-surface-dark-foreground"><Link to="/fila">Abrir fila online</Link></Button>
           </Panel>
           <aside className="bg-gradient-brand flex min-h-72 flex-col justify-between rounded-lg p-6 text-primary-foreground shadow-glow">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-glass/25"><WalletCards size={21} /></div>
-            <div>
-              <p className="text-sm opacity-80">Saldo da carteira</p>
-              <p className="mt-1 break-words text-3xl font-semibold">{total(financeiro.saldo)}</p>
-              <div className="mt-5 flex justify-between border-t border-glass/30 pt-4 text-sm"><span className="opacity-80">Lançamentos</span><strong>{financeiro.lancamentos.length}</strong></div>
-            </div>
+            <PlanejamentosCard />
           </aside>
         </section>
         <ProSection financeiro={financeiro} dados={dados} />
