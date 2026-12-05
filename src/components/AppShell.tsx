@@ -497,7 +497,7 @@ export function PageHeader({
     <div className="mt-10">
       {showHighlights && <BarberNews>
         <div className="grid min-w-0 items-start gap-4 py-1 text-foreground min-[560px]:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)]">
-        <div className="w-full max-w-64">
+        <div className="mx-auto w-full max-w-64 min-[560px]:mx-0">
 
           <GoogleRatingCard />
 
