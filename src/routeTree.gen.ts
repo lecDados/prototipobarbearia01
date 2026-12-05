@@ -17,6 +17,7 @@ import { Route as ContasRouteImport } from './routes/contas'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as FuncionariosRouteImport } from './routes/funcionarios'
 import { Route as ServicosRouteImport } from './routes/servicos'
+import { Route as AuthenticatedAssinantesRouteImport } from './routes/_authenticated/assinantes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFilaRouteImport } from './routes/_authenticated/fila'
 import { Route as AuthenticatedPersonalizarRouteImport } from './routes/_authenticated/personalizar'
@@ -61,6 +62,11 @@ const ServicosRoute = ServicosRouteImport.update({
   path: '/servicos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAssinantesRoute = AuthenticatedAssinantesRouteImport.update({
+  id: '/assinantes',
+  path: '/assinantes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/estoque': typeof EstoqueRoute
   '/funcionarios': typeof FuncionariosRoute
   '/servicos': typeof ServicosRoute
+  '/assinantes': typeof AuthenticatedAssinantesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fila': typeof AuthenticatedFilaRoute
   '/personalizar': typeof AuthenticatedPersonalizarRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/estoque': typeof EstoqueRoute
   '/funcionarios': typeof FuncionariosRoute
   '/servicos': typeof ServicosRoute
+  '/assinantes': typeof AuthenticatedAssinantesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fila': typeof AuthenticatedFilaRoute
   '/personalizar': typeof AuthenticatedPersonalizarRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/estoque': typeof EstoqueRoute
   '/funcionarios': typeof FuncionariosRoute
   '/servicos': typeof ServicosRoute
+  '/_authenticated/assinantes': typeof AuthenticatedAssinantesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/fila': typeof AuthenticatedFilaRoute
   '/_authenticated/personalizar': typeof AuthenticatedPersonalizarRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/funcionarios'
     | '/servicos'
+    | '/assinantes'
     | '/dashboard'
     | '/fila'
     | '/personalizar'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/funcionarios'
     | '/servicos'
+    | '/assinantes'
     | '/dashboard'
     | '/fila'
     | '/personalizar'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/estoque'
     | '/funcionarios'
     | '/servicos'
+    | '/_authenticated/assinantes'
     | '/_authenticated/dashboard'
     | '/_authenticated/fila'
     | '/_authenticated/personalizar'
@@ -237,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/assinantes': {
+      id: '/_authenticated/assinantes'
+      path: '/assinantes'
+      fullPath: '/assinantes'
+      preLoaderRoute: typeof AuthenticatedAssinantesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -269,12 +288,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAssinantesRoute: typeof AuthenticatedAssinantesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFilaRoute: typeof AuthenticatedFilaRoute
   AuthenticatedPersonalizarRoute: typeof AuthenticatedPersonalizarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAssinantesRoute: AuthenticatedAssinantesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFilaRoute: AuthenticatedFilaRoute,
   AuthenticatedPersonalizarRoute: AuthenticatedPersonalizarRoute,

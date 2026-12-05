@@ -47,6 +47,7 @@ const navigation = [
   { label: "Contas", icon: CircleDollarSign, to: "/contas" },
   { label: "Estoque", icon: Boxes, to: "/estoque" },
   { label: "Fila online", icon: ListOrdered, to: "/fila" },
+  { label: "Assinantes", icon: Crown, to: "/assinantes" },
   { label: "Personalizar", icon: SlidersHorizontal, to: "/personalizar" },
 ] as const;
 

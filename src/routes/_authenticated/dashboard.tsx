@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, CircleDollarSign, Clock3, Crown, Users, WalletCards } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CircleDollarSign, Clock3, Crown, Users, WalletCards } from "lucide-react";
 import { AppShell, PageHeader, Panel, StatCard, StatCombo, pageHead } from "@/components/AppShell";
 import { Lancamentos } from "@/components/Lancamentos";
 import { useFinanceiro } from "@/hooks/use-financeiro";
+import { useAssinantes } from "@/hooks/use-assinantes";
 import { formatBRL } from "@/lib/financeiro";
 import { dashboardQuery, useDashboard } from "@/hooks/use-dashboard";
 import { desempenhoReal } from "@/lib/dashboard";
@@ -92,6 +93,7 @@ function ProSection({ financeiro, dados }: { financeiro: ReturnType<typeof useFi
 function Dashboard() {
   const financeiro = useFinanceiro();
   const dados = useDashboard();
+  const { pronto: assinantesPronto, resumo: resumoAssinantes } = useAssinantes();
   const proximo = dados.proximo;
   const espera = proximo?.agendado_em ? Math.max(0, Math.ceil((Date.parse(proximo.agendado_em) - dados.agora.getTime()) / 60000)) : 0;
   const total = (valor: number) => financeiro.pronto ? formatBRL(valor) : "—";
@@ -110,7 +112,7 @@ function Dashboard() {
             />
           }
         />
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <StatCombo
             className="sm:col-span-2 xl:col-span-3"
             items={[
@@ -123,6 +125,29 @@ function Dashboard() {
             color="earnings"
             item={{ label: "Ganhos de hoje", value: total(financeiro.ganhosHoje), note: "Serviços", icon: CircleDollarSign, tone: "text-success", fill: "bg-success/15" }}
           />
+          <article className="glass-panel animate-float-in rounded-lg border border-border p-5 shadow-soft" style={{ animationDelay: "170ms" }}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-3/15 text-chart-3">
+                <Crown size={19} />
+              </div>
+              <Link
+                to="/assinantes"
+                aria-label="Ir para a seção de assinantes"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/60 text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
+              >
+                <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <p className="mt-6 text-sm text-muted-foreground">Assinantes</p>
+            <div className="mt-1 flex items-end justify-between gap-2">
+              <strong className="text-2xl font-semibold">
+                {assinantesPronto ? resumoAssinantes.quantidade : "—"}
+              </strong>
+              <span className="text-xs font-medium text-muted-foreground">
+                {assinantesPronto ? `${formatBRL(resumoAssinantes.totalMensal)}/mês` : "—"}
+              </span>
+            </div>
+          </article>
         </section>
         <section className="mt-5 grid gap-4" aria-label="Resumo financeiro">
           <StatCard color="expenses" item={{ label: "Saídas", value: total(financeiro.saidas), note: "Despesas", icon: WalletCards, tone: "text-chart-1", fill: "bg-chart-1/20" }} />
