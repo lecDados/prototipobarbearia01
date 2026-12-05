@@ -125,7 +125,7 @@ function Dashboard() {
             color="earnings"
             item={{ label: "Ganhos de hoje", value: total(financeiro.ganhosHoje), note: "Serviços", icon: CircleDollarSign, tone: "text-success", fill: "bg-success/15" }}
           />
-          <article className="glass-panel animate-float-in rounded-lg border border-border p-5 shadow-soft" style={{ animationDelay: "170ms" }}>
+          <article className="bg-gradient-brand brand-card animate-float-in rounded-lg border border-brand-edge p-5 shadow-soft" style={{ animationDelay: "170ms" }}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-3/15 text-chart-3">
                 <Crown size={19} />
