@@ -1,6 +1,7 @@
 # Fila online
 
-- [ ] Adicionar Personalizar no painel do barbeiro, salvar planos e promoções por conta e verificar atualização pública.
+- [x] Adicionar Personalizar no painel do barbeiro, persistir planos e promoções por conta e verificar leitura pública em celular e computador.
+- [ ] Verificar edição e salvamento autenticado até a atualização na tela do cliente: acesso à conta de teste não autorizado.
 
 - [x] Ligar Web Push ao Atender/Concluir, evitar avisos duplicados e excluir inscrições vencidas sem bloquear o atendimento.
 - [x] Verificar criptografia, tratamento dos envios e resultados no painel com clientes reais de teste.
