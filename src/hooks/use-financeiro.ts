@@ -1,3 +1,4 @@
+import { usePlanejamentos } from "@/lib/planejamentos";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +24,7 @@ export function useFinanceiro() {
     refetchInterval: 10000, staleTime: 0,
   });
   const lancamentos = conta.data ? carteira.data ?? [] : [];
+  const { reservado } = usePlanejamentos(); /*Modificado com Calude*/
   async function remover(id: string) {
     setExcluindo(id);
     setErroExclusao("");
@@ -37,5 +39,7 @@ export function useFinanceiro() {
   }
   const pronto = hidratado && !conta.isPending && (!conta.data || !carteira.isPending);
   const erro = erroExclusao || (carteira.isError ? "Não foi possível carregar os lançamentos da fila." : "");
-  return { lancamentos, pronto, erro, remover, excluindo, ...resumoFinanceiro(lancamentos) };
+    const resumo = resumoFinanceiro(lancamentos);
+  // O que está guardado nos Planejamentos sai do saldo da carteira.
+  return { lancamentos, pronto, erro, remover, excluindo, ...resumo, reservado, saldo: resumo.saldo - reservado };
 }
