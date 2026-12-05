@@ -17,6 +17,27 @@ export const salvarPersonalizacao = createServerFn({ method: "POST" })
     return { salvo: true };
   });
 
+// Lê só a personalização da própria conta; cria a fila no primeiro acesso, como no painel.
+export const lerPersonalizacaoPainel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabase, userId } = context;
+    const consultar = () => supabase.from("barbearias").select("owner_id,personalizacao").eq("owner_id", userId).maybeSingle();
+    let { data: barb, error } = await consultar();
+    if (error) throw new Error("Não foi possível consultar a barbearia.");
+    if (!barb) {
+      const { error: erroCriar } = await supabase.from("barbearias")
+        .upsert(novaBarbearia(userId), { onConflict: "owner_id", ignoreDuplicates: true });
+      if (erroCriar) throw new Error("Não foi possível preparar a fila desta conta.");
+      ({ data: barb, error } = await consultar());
+      if (error) throw new Error("Não foi possível consultar a barbearia.");
+    }
+    if (!barb || !donoDaFila(userId, barb.owner_id)) throw new Error("Esta conta não tem acesso à fila da barbearia.");
+    return { personalizacao: barb.personalizacao ?? null };
+  });
+
 // compara nomes sem diferença de maiúsculas, acentos ou espaços
 const normalizar = (s: string | null | undefined) =>
   (s ?? "")

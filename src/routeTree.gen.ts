@@ -19,6 +19,7 @@ import { Route as FuncionariosRouteImport } from './routes/funcionarios'
 import { Route as ServicosRouteImport } from './routes/servicos'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFilaRouteImport } from './routes/_authenticated/fila'
+import { Route as AuthenticatedPersonalizarRouteImport } from './routes/_authenticated/personalizar'
 import { Route as FilaCodigoRouteImport } from './routes/fila_.$codigo'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +71,12 @@ const AuthenticatedFilaRoute = AuthenticatedFilaRouteImport.update({
   path: '/fila',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPersonalizarRoute =
+  AuthenticatedPersonalizarRouteImport.update({
+    id: '/personalizar',
+    path: '/personalizar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const FilaCodigoRoute = FilaCodigoRouteImport.update({
   id: '/fila_/$codigo',
   path: '/fila/$codigo',
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/servicos': typeof ServicosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fila': typeof AuthenticatedFilaRoute
+  '/personalizar': typeof AuthenticatedPersonalizarRoute
   '/fila/$codigo': typeof FilaCodigoRoute
 }
 export interface FileRoutesByTo {
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
   '/servicos': typeof ServicosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/fila': typeof AuthenticatedFilaRoute
+  '/personalizar': typeof AuthenticatedPersonalizarRoute
   '/fila/$codigo': typeof FilaCodigoRoute
 }
 export interface FileRoutesById {
@@ -112,6 +121,7 @@ export interface FileRoutesById {
   '/servicos': typeof ServicosRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/fila': typeof AuthenticatedFilaRoute
+  '/_authenticated/personalizar': typeof AuthenticatedPersonalizarRoute
   '/fila_/$codigo': typeof FilaCodigoRoute
 }
 export interface FileRouteTypes {
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/dashboard'
     | '/fila'
+    | '/personalizar'
     | '/fila/$codigo'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/dashboard'
     | '/fila'
+    | '/personalizar'
     | '/fila/$codigo'
   id:
     | '__root__'
@@ -151,6 +163,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/_authenticated/dashboard'
     | '/_authenticated/fila'
+    | '/_authenticated/personalizar'
     | '/fila_/$codigo'
   fileRoutesById: FileRoutesById
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/personalizar': {
+      id: '/_authenticated/personalizar'
+      path: '/personalizar'
+      fullPath: '/personalizar'
+      preLoaderRoute: typeof AuthenticatedPersonalizarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/fila_/$codigo': {
       id: '/fila_/$codigo'
       path: '/fila/$codigo'
@@ -251,11 +271,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFilaRoute: typeof AuthenticatedFilaRoute
+  AuthenticatedPersonalizarRoute: typeof AuthenticatedPersonalizarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFilaRoute: AuthenticatedFilaRoute,
+  AuthenticatedPersonalizarRoute: AuthenticatedPersonalizarRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

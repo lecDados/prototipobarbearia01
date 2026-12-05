@@ -10,6 +10,7 @@ import {
   Menu,
   MessageCircle,
   Scissors,
+  SlidersHorizontal,
   Star,
   Users,
   WalletCards,
@@ -46,6 +47,7 @@ const navigation = [
   { label: "Contas", icon: CircleDollarSign, to: "/contas" },
   { label: "Estoque", icon: Boxes, to: "/estoque" },
   { label: "Fila online", icon: ListOrdered, to: "/fila" },
+  { label: "Personalizar", icon: SlidersHorizontal, to: "/personalizar" },
 ] as const;
 
 export function AppShell({
