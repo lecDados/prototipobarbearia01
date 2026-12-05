@@ -501,7 +501,7 @@ export function PageHeader({
 
           <GoogleRatingCard />
 
-          {highlightsExtra && <div className="relative z-0 -mt-6">{highlightsExtra}</div>}
+          {highlightsExtra && <div className="relative z-0 -mt-9">{highlightsExtra}</div>}
 
         </div>
         <IndicadoresCarousel />
