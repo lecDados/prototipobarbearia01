@@ -127,7 +127,7 @@ function Dashboard() {
           />
           <article className="bg-gradient-brand brand-card animate-float-in rounded-lg border border-brand-edge p-5 shadow-soft" style={{ animationDelay: "170ms" }}>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-chart-3/15 text-chart-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-chip text-brand-card-foreground">
                 <Crown size={19} />
               </div>
               <Link
