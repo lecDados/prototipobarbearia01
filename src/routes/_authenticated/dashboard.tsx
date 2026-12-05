@@ -109,7 +109,7 @@ function Dashboard() {
             <StatCard
               color="brand"
               className="pt-14"
-              item={{ label: "Entradas", value: total(financeiro.entradas), note: "Total", icon: CircleDollarSign, tone: "text-brand-card-foreground", fill: "bg-brand-chip" }}
+              item={{ label: "Saldo da carteira", value: total(financeiro.saldo), note: "Disponível", icon: CircleDollarSign, tone: "text-brand-card-foreground", fill: "bg-brand-chip" }}
             />
           }
         />
