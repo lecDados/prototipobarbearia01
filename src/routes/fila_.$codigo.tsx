@@ -433,9 +433,9 @@ function FilaPublica() {
 
       {erro && <p role="alert" className="mt-3 text-sm text-destructive">{erro}</p>}
 
-      <PlanosMensaisCard conteudo={personalizacao} slug={codigo} />
       <CombosCard conteudo={personalizacao} selecionado={semServico ? "" : servico} onEscolher={!minha && dados.aberta ? escolherCombo : undefined} />
-      <PromocoesCard conteudo={personalizacao} />
+<PlanosMensaisCard conteudo={personalizacao} />
+<PromocoesCard conteudo={personalizacao} />
 
       {dados.clientes.length > 0 && (
         <ol className="mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-soft">
