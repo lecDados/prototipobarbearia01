@@ -121,7 +121,7 @@ function FilaPainel() {
 
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-5">
               <PersonalizarFila valor={lerPersonalizacao(barb.personalizacao)} onSaved={() => void carregar()} />
-              <span className="min-w-0 basis-full break-all text-sm text-muted-foreground sm:flex-1 sm:basis-auto">{link}</span>
+        
               <Button
                 onClick={async () => {
                   await navigator.clipboard.writeText(link);
