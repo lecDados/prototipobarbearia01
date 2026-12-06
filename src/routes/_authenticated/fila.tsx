@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { PersonalizarFila } from "@/components/PersonalizarFila";
+import { AdicionarClienteFila } from "@/components/AdicionarClienteFila";
 import { lerPersonalizacao } from "@/lib/personalizacao";
 
 export const Route = createFileRoute("/_authenticated/fila")({
@@ -134,7 +135,7 @@ function FilaPainel() {
               </Button>
               </div>
             </div>
-
+            <AdicionarClienteFila slug={barb.slug} onAdded={carregar} />
             <Panel eyebrow="Ordem de chegada" title="Clientes em espera" className="mt-5">
               {fila.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">Ninguém na fila agora.</p>
