@@ -307,7 +307,14 @@ function FilaPublica() {
     setReserva(null);
     carregar();
   }
-
+    // Os combos entram como opções de serviço (ex.: "Combo Corte + Barba").
+  const opcoesServico = [...servicos, ...personalizacao.combos.map((c) => rotuloCombo(c.nome))];
+  function escolherCombo(rotulo: string) {
+    setSemServico(false);
+    setServico(rotulo);
+    setErro(null);
+    document.getElementById("servico-cliente")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   if (dados === undefined || !identificada) return <TelaCarregando />;
   if (dados === null) return <Tela><p className="text-center text-sm">Fila não encontrada. Confira o link.</p></Tela>;
 
@@ -372,8 +379,8 @@ function FilaPublica() {
   <Select value={servico} onValueChange={setServico} required={!semServico} disabled={busy || semServico}>
               <SelectTrigger id="servico-cliente" className="h-12 bg-background text-base"><SelectValue placeholder="Selecione o serviço" /></SelectTrigger>
               <SelectContent className="bg-background">
-                {servicos.length === 0 && <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum serviço disponível</div>}
-                {servicos.map((n, i) => <SelectItem key={`${n}-${i}`} value={n}>{n}</SelectItem>)}
+                {opcoesServico.length === 0 && <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum serviço disponível</div>}
+                {opcoesServico.map((n, i) => <SelectItem key={`${n}-${i}`} value={n}>{n}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -427,6 +434,7 @@ function FilaPublica() {
       {erro && <p role="alert" className="mt-3 text-sm text-destructive">{erro}</p>}
 
       <PlanosMensaisCard conteudo={personalizacao} slug={codigo} />
+      <CombosCard conteudo={personalizacao} selecionado={semServico ? "" : servico} onEscolher={!minha && dados.aberta ? escolherCombo : undefined} />
       <PromocoesCard conteudo={personalizacao} />
 
       {dados.clientes.length > 0 && (
