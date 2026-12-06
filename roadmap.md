@@ -1,5 +1,9 @@
 # Fila online
 
+- [ ] Receber pedidos de plano pela fila pública com validação, preço do servidor e bloqueio de pendente duplicado.
+- [ ] Substituir os assinantes fictícios por registros da conta, com confirmação, recusa, exclusão e mensagem de pagamento pelo WhatsApp.
+- [ ] Verificar o pedido público e a confirmação do barbeiro de ponta a ponta.
+
 - [x] Adicionar Personalizar no painel do barbeiro, persistir planos e promoções por conta e verificar leitura pública em celular e computador.
 - [x] Verificar edição e salvamento autenticado até a atualização automática na tela do cliente, em computador e celular.
 

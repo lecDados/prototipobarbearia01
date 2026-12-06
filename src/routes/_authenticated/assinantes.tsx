@@ -1,12 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CircleDollarSign, Crown, Trash2, Users } from "lucide-react";
+import { Check, CircleDollarSign, Crown, MessageCircle, Trash2, Users, X } from "lucide-react";
 import { AppShell, PageHeader, Panel, StatCard, pageHead } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useAssinantes } from "@/hooks/use-assinantes";
-import { PRECOS_PLANO, type PlanoAssinatura } from "@/lib/assinantes";
+import { linkWhatsAppPagamento, PRECOS_PLANO, type PlanoAssinatura } from "@/lib/assinantes";
 import { formatBRL } from "@/lib/financeiro";
 
 export const Route = createFileRoute("/_authenticated/assinantes")({
@@ -15,20 +16,47 @@ export const Route = createFileRoute("/_authenticated/assinantes")({
 });
 
 function AssinantesPage() {
-  const { assinantes, pronto, resumo, adicionar, remover } = useAssinantes();
+  const {
+    assinantes,
+    pendentes,
+    pronto,
+    resumo,
+    erro: erroAssinantes,
+    mensagemPagamento,
+    adicionar,
+    remover,
+    confirmar,
+    recusar,
+    salvarMensagemPagamento,
+  } = useAssinantes();
   const [nome, setNome] = useState("");
   const [plano, setPlano] = useState<PlanoAssinatura>("Básico");
   const [erro, setErro] = useState("");
+  const [mensagem, setMensagem] = useState(mensagemPagamento);
+  const [mensagemSalva, setMensagemSalva] = useState(false);
 
-  const onSubmit = (e: FormEvent) => {
+  useEffect(() => {
+    setMensagem(mensagemPagamento);
+  }, [mensagemPagamento]);
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!nome.trim()) {
       setErro("Informe o nome do assinante.");
       return;
     }
-    adicionar(nome, plano);
+    const adicionado = await adicionar(nome, plano);
+    if (!adicionado) {
+      setErro("Não foi possível adicionar o assinante. Tente novamente.");
+      return;
+    }
     setNome("");
     setErro("");
+  };
+
+  const salvarMensagem = async () => {
+    const salvo = await salvarMensagemPagamento(mensagem);
+    setMensagemSalva(salvo);
   };
 
   return (
@@ -61,6 +89,53 @@ function AssinantesPage() {
           />
         </section>
 
+        {(erroAssinantes || erro) && <p role="alert" className="mt-4 text-sm text-destructive">{erroAssinantes || erro}</p>}
+
+        <Panel eyebrow="Novos pedidos" title="Pedidos pendentes" className="mt-6">
+          {pendentes.length === 0 ? (
+            <p className="py-4 text-sm text-muted-foreground">Nenhum pedido pendente.</p>
+          ) : (
+            <div className="divide-y divide-border">
+              {pendentes.map((item) => (
+                <div key={item.id} className="py-4">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold">{item.nome}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Plano {item.plano} · {formatBRL(item.valorMensal)}/mês</p>
+                    <p className="mt-1 break-words text-xs text-muted-foreground">WhatsApp: {item.whatsapp}</p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => window.open(linkWhatsAppPagamento(item, mensagemPagamento), "_blank", "noopener,noreferrer")}>
+                      <MessageCircle size={15} aria-hidden="true" /> Enviar Pix
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => void confirmar(item.id)}>
+                      <Check size={15} aria-hidden="true" /> Confirmar
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => void recusar(item.id)} className="text-muted-foreground hover:text-destructive">
+                      <X size={15} aria-hidden="true" /> Recusar
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel eyebrow="WhatsApp" title="Mensagem de pagamento" className="mt-6">
+          <Label htmlFor="mensagem-pagamento">Texto com a chave Pix, o Pix copia e cola ou o link de pagamento</Label>
+          <Textarea
+            id="mensagem-pagamento"
+            value={mensagem}
+            onChange={(event) => { setMensagem(event.target.value); setMensagemSalva(false); }}
+            rows={5}
+            className="mt-2"
+          />
+          <p className="mt-2 text-xs text-muted-foreground">Use {"{nome}"}, {"{plano}"} e {"{valor}"} para personalizar a mensagem.</p>
+          <div className="mt-3 flex items-center gap-3">
+            <Button type="button" onClick={() => void salvarMensagem()}>Salvar</Button>
+            {mensagemSalva && <p role="status" className="text-sm text-success">Mensagem salva.</p>}
+          </div>
+        </Panel>
+
         <Panel eyebrow="Novo assinante" title="Cadastrar assinatura" className="mt-6">
           <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
             <div>
@@ -87,7 +162,6 @@ function AssinantesPage() {
             </div>
             <Button type="submit">Adicionar</Button>
           </form>
-          {erro && <p role="alert" className="mt-2 text-sm text-destructive">{erro}</p>}
         </Panel>
 
         <Panel eyebrow="Lista" title="Clientes assinantes" className="mt-6">
@@ -109,7 +183,7 @@ function AssinantesPage() {
                     variant="ghost"
                     size="icon"
                     aria-label={`Remover ${item.nome}`}
-                    onClick={() => remover(item.id)}
+                    onClick={() => void remover(item.id)}
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 size={16} />

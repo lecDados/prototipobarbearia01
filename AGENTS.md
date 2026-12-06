@@ -27,6 +27,7 @@
 - Dashboard indicator slides share the account and inventory records with their pages and use the financial ledger for wallet values, preventing divergent summaries.
 
 <!-- AGENT-MEMORY:BEGIN -->
+- Plan subscriptions start as validated public pending requests with server-derived prices; owner-only RLS manages confirmation, rejection and removal, while payment instructions are sent manually through WhatsApp without payment integration.
 - Queue push delivery uses owner-authorized atomic recipient claims and server-only Web Crypto/fetch; mark accepted sends per event, exclude appointments, and isolate delivery failures from attendance changes to prevent duplicate notices or blocked service.
 - Dashboard agenda and attendance summaries use an authenticated owner-scoped queue query shared with highlight slides; reserved appointments never imply payment, and unrecorded analytics show an empty state rather than demo totals.
 - Queue submissions persist the selected service on each entry via validated public RPCs; only the owner panel reads it, and the public selector reuses the default service catalog to avoid divergent options.

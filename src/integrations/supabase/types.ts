@@ -14,11 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      assinaturas: {
+        Row: {
+          barbearia_id: string
+          confirmada_em: string | null
+          criado_em: string
+          id: string
+          nome: string
+          plano: string
+          status: string
+          valor_mensal: number
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          confirmada_em?: string | null
+          criado_em?: string
+          id?: string
+          nome: string
+          plano: string
+          status?: string
+          valor_mensal: number
+          whatsapp: string
+        }
+        Update: {
+          barbearia_id?: string
+          confirmada_em?: string | null
+          criado_em?: string
+          id?: string
+          nome?: string
+          plano?: string
+          status?: string
+          valor_mensal?: number
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       barbearias: {
         Row: {
           criado_em: string
           fila_aberta: boolean
           id: string
+          mensagem_pagamento: string
           minutos_por_cliente: number
           nome: string
           owner_id: string
@@ -30,6 +76,7 @@ export type Database = {
           criado_em?: string
           fila_aberta?: boolean
           id?: string
+          mensagem_pagamento?: string
           minutos_por_cliente?: number
           nome?: string
           owner_id: string
@@ -40,6 +87,7 @@ export type Database = {
           criado_em?: string
           fila_aberta?: boolean
           id?: string
+          mensagem_pagamento?: string
           minutos_por_cliente?: number
           nome?: string
           owner_id?: string
@@ -305,6 +353,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assinar_plano: {
+        Args: {
+          _nome: string
+          _plano: string
+          _slug: string
+          _whatsapp: string
+        }
+        Returns: Json
+      }
       concluir_atendimento: {
         Args: { _id: string; _valor: number }
         Returns: boolean
@@ -339,6 +396,7 @@ export type Database = {
           criado_em: string
           fila_aberta: boolean
           id: string
+          mensagem_pagamento: string
           minutos_por_cliente: number
           nome: string
           owner_id: string

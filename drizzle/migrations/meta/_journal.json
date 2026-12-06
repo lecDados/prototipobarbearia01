@@ -43,6 +43,13 @@
       "when": 1796423679417,
       "tag": "0005_queue_public_customization",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796563495306,
+      "tag": "0006_create_plan_subscriptions",
+      "breakpoints": true
     }
   ]
 }
