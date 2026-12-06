@@ -15,6 +15,8 @@ import { chavePublicaPush } from "@/lib/fila-painel.functions";
 import { PlanosMensaisCard, PromocoesCard } from "@/components/PlanosBarbearia";
 import { lerPersonalizacao, personalizacaoPadrao } from "@/lib/personalizacao";
 
+// Quando o cliente escolhe só entrar na fila, o serviço fica "a definir" (o banco exige um texto de 2 a 60 letras).
+const SERVICO_A_DEFINIR = "Serviço a definir";
 export const Route = createFileRoute("/fila_/$codigo")({
   head: () => ({
     meta: [
@@ -83,6 +85,7 @@ function FilaPublica() {
   const [nome, setNome] = useState("");
   const [whats, setWhats] = useState("");
   const [servico, setServico] = useState("");
+  const [semServico, setSemServico] = useState(false);
   const [servicos, setServicos] = useState<string[]>([]);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushAtivo, setPushAtivo] = useState(false);
@@ -268,11 +271,12 @@ function FilaPublica() {
 
   async function entrar(e: FormEvent) {
     e.preventDefault();
-    if (!servico) { setErro("Selecione um serviço."); return; }
+    const servicoEscolhido = semServico ? SERVICO_A_DEFINIR : servico;
+    if (!servicoEscolhido) { setErro("Selecione um serviço ou marque \"Apenas entrar na fila\"."); return; }
     if (agendar && !reservaDisponivel(horarios, inicio)) { setErro("Escolha um horário disponível."); return; }
     setBusy(true);
     setErro(null);
-    const entrada = entradaComServico(codigo, nome, whats, servico);
+    const entrada = entradaComServico(codigo, nome, whats, servicoEscolhido);
     const { data, error } = agendar
       ? await supabase.rpc("reservar_fila", { ...entrada, _inicio: inicio })
       : await supabase.rpc("entrar_fila", entrada);
@@ -352,9 +356,19 @@ function FilaPublica() {
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Cadastro</p>
           <input required maxLength={60} placeholder="Seu nome" value={nome} onChange={(e) => setNome(e.target.value)} className="w-full rounded-xl border border-input bg-background px-3 py-3 text-base" />
           <input required inputMode="tel" placeholder="WhatsApp com DDD" value={whats} onChange={(e) => setWhats(e.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-3 text-base" />
-          <div className="space-y-2">
-            <label htmlFor="servico-cliente" className="block text-sm font-medium">Tipo de serviço</label>
-            <Select value={servico} onValueChange={setServico} required disabled={busy}>
+          <label
+  htmlFor="sem-servico"
+  className={`bg-gradient-brand brand-card flex cursor-pointer items-start gap-3 rounded-xl border p-3 shadow-soft transition ${semServico ? "border-brand-card-foreground ring-2 ring-brand-card-foreground/40" : "border-brand-edge"}`}
+>
+  <Checkbox id="sem-servico" checked={semServico} onCheckedChange={(checked) => { setSemServico(checked === true); setErro(null); }} disabled={busy} className="mt-0.5" />
+  <span className="min-w-0">
+    <span className="block text-sm font-semibold">Apenas entrar na fila</span>
+    <span className="mt-0.5 block text-xs text-brand-card-muted">Sem precisar escolher serviço. Você combina com o barbeiro na hora.</span>
+  </span>
+</label>
+<div className={`space-y-2 transition-opacity ${semServico ? "opacity-50" : ""}`}>
+  <label htmlFor="servico-cliente" className="block text-sm font-medium">Tipo de serviço</label>
+  <Select value={servico} onValueChange={setServico} required={!semServico} disabled={busy || semServico}>
               <SelectTrigger id="servico-cliente" className="h-12 bg-background text-base"><SelectValue placeholder="Selecione o serviço" /></SelectTrigger>
               <SelectContent className="bg-background">
                 {servicos.length === 0 && <div className="px-3 py-2 text-sm text-muted-foreground">Nenhum serviço disponível</div>}
