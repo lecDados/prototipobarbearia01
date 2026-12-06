@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useServerFn } from "@tanstack/react-start";
 import { chavePublicaPush } from "@/lib/fila-painel.functions";
 import { PlanosMensaisCard, PromocoesCard } from "@/components/PlanosBarbearia";
+import { CombosCard, rotuloCombo } from "@/components/CombosBarbearia";
 import { lerPersonalizacao, personalizacaoPadrao } from "@/lib/personalizacao";
 
 // Quando o cliente escolhe só entrar na fila, o serviço fica "a definir" (o banco exige um texto de 2 a 60 letras).
