@@ -25,7 +25,8 @@ export const personalizacaoSchema = z.object({
   basico: planoSchema,
   pro: planoSchema,
   selo: z.string().trim().max(40),
-  promocao: z.object({ titulo: z.string().trim().min(1).max(80), texto: z.string().trim().max(2000) }),
+  promocao: z.object({ titulo: z.string().trim().min(1).max(80), 
+  texto: z.string().trim().max(2000) }),  combos: z.array(comboSchema).max(MAX_COMBOS).default(combosPadrao),
 });
 
 export type Personalizacao = z.infer<typeof personalizacaoSchema>;
@@ -34,6 +35,7 @@ export const personalizacaoPadrao: Personalizacao = {
   pro: { nome: "Plano Pro", preco: 120, beneficios: ["Até 3 cortes", "Até 2 barbas", "Acabamento"] },
   selo: "Mais escolhido",
   promocao: { titulo: "Promoções e anúncios", texto: "Ofertas e novidades da barbearia aparecem aqui." },
+  combos: combosPadrao,
 };
 
 export function lerPersonalizacao(valor: unknown): Personalizacao {
