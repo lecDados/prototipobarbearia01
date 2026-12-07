@@ -7,9 +7,9 @@
 
   --wako-text: #fff;
   --wako-avatar-border: rgba(232, 232, 232, 0.92);
-  --wako-glass-top: rgba(40, 44, 60, 0.55);
-  --wako-glass-mid: rgba(6, 7, 10, 0.78);
-  --wako-glass-bottom: rgba(0, 0, 0, 0.86);
+    --wako-glass-top: rgba(255, 255, 255, 0.11);
+  --wako-glass-mid: rgba(255, 255, 255, 0.045);
+  --wako-glass-bottom: rgba(255, 255, 255, 0.075);
   --wako-rim-light: rgba(255, 255, 255, 0.88);
   --wako-rim-blue: rgba(176, 205, 255, 0.9);
   --wako-iris-blue: rgba(120, 160, 255, 0.55);
@@ -17,12 +17,13 @@
   --wako-sheen: 0.12;
   --wako-blur: 16px;
 
-  --wako-font: ui-sans-serif, -apple-system, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+    --wako-font: var(--font-interface, ui-sans-serif, -apple-system, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif);
 
   container-type: inline-size;
   width: 100%;
   font-family: var(--wako-font);
   color: var(--wako-text);
+  text-align: left; /* não herda o text-center da tela inicial */
 }
 
 .wako__row {
@@ -149,7 +150,7 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .wako__bubble {
-    --wako-glass-top: rgba(28, 30, 42, 0.9);
-    --wako-glass-mid: rgba(6, 7, 10, 0.95);
+    --wako-glass-top: rgba(48, 50, 62, 0.92);
+    --wako-glass-mid: rgba(30, 31, 38, 0.95);
   }
 }
