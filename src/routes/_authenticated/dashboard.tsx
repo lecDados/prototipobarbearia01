@@ -1,5 +1,5 @@
 import { PlanejamentosCard } from "@/components/PlanejamentosCard";
-import { GoogleRatingCard } from "@/components/GoogleRatingCard";
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, CircleDollarSign, Clock3, Crown, Users, WalletCards } from "lucide-react";
 import { AppShell, PageHeader, Panel, StatCard, StatCombo, pageHead } from "@/components/AppShell";
@@ -151,11 +151,7 @@ function Dashboard() {
             </div>
           </article>
         </section>
-        <section className="mt-5 grid gap-4" aria-label="Avaliações do Google">
-  <div className="w-full max-w-64">
-    <GoogleRatingCard />
-  </div>
-</section>
+        
         <Lancamentos financeiro={financeiro} />
         <section className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
           <Panel eyebrow="Agenda" title="Próximos clientes" variant="dark">
