@@ -45,17 +45,23 @@ export function BarberNews({ children }: { children: ReactNode }) {
     >
       <NewsFlowLines />
       <div className="relative z-10 min-w-0">{children}</div>
-      <nav aria-label="Atalhos do Dashboard" className="relative z-10 mt-4 flex flex-wrap gap-2 border-t border-surface-dark-border pt-4">
-        <Button asChild className="h-10 rounded-full bg-queue-action px-4 text-xs text-queue-action-foreground transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:bg-queue-action-hover active:scale-[0.97] motion-reduce:transform-none">
-          <Link to="/fila"><ListOrdered />Fila online<ArrowUpRight className="ml-auto" /></Link>
-        </Button>
-        <Button asChild variant="outline" className="h-10 rounded-full border-surface-dark-border bg-transparent px-4 text-xs text-surface-dark-foreground transition-transform duration-200 hover:-translate-y-1 hover:bg-surface-dark-hover hover:text-surface-dark-foreground active:scale-[0.97] motion-reduce:transform-none">
-          <Link to="/contas"><CircleDollarSign />Contas<ArrowUpRight className="ml-auto" /></Link>
-        </Button>
-        <Button asChild variant="outline" className="h-10 rounded-full border-surface-dark-border bg-transparent px-4 text-xs text-surface-dark-foreground transition-transform duration-200 hover:-translate-y-1 hover:bg-surface-dark-hover hover:text-surface-dark-foreground active:scale-[0.97] motion-reduce:transform-none">
-          <Link to="/estoque"><Boxes />Estoque<ArrowUpRight className="ml-auto" /></Link>
-        </Button>
-      </nav>
+      
     </section>
+  );
+}
+// Atalhos do dashboard, logo acima do título da página (fora do banner).
+export function AtalhosDashboard() {
+  return (
+    <nav aria-label="Atalhos do Dashboard" className="mb-6 flex flex-wrap gap-2">
+      <Button asChild className="h-10 rounded-full bg-queue-action px-4 text-xs text-queue-action-foreground transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:bg-queue-action-hover active:scale-[0.97] motion-reduce:transform-none">
+        <Link to="/fila"><ListOrdered />Fila online<ArrowUpRight className="ml-auto" /></Link>
+      </Button>
+      <Button asChild variant="outline" className="h-10 rounded-full border-surface-dark-border bg-transparent px-4 text-xs text-surface-dark-foreground transition-transform duration-200 hover:-translate-y-1 hover:bg-surface-dark-hover hover:text-surface-dark-foreground active:scale-[0.97] motion-reduce:transform-none">
+        <Link to="/contas"><CircleDollarSign />Contas<ArrowUpRight className="ml-auto" /></Link>
+      </Button>
+      <Button asChild variant="outline" className="h-10 rounded-full border-surface-dark-border bg-transparent px-4 text-xs text-surface-dark-foreground transition-transform duration-200 hover:-translate-y-1 hover:bg-surface-dark-hover hover:text-surface-dark-foreground active:scale-[0.97] motion-reduce:transform-none">
+        <Link to="/estoque"><Boxes />Estoque<ArrowUpRight className="ml-auto" /></Link>
+      </Button>
+    </nav>
   );
 }
