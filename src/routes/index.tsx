@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { WakoAssistant } from "@/components/WakoAssistant";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,8 +21,11 @@ function Index() {
   return (
     <AppShell showChat={false}>
       <section className="animate-float-in relative -mx-4 -mb-12 flex min-h-[calc(100svh-4rem)] w-auto flex-col items-center px-4 text-center sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex flex-1 flex-col items-center justify-center">
           <h1 className="text-gradient-brand text-5xl font-semibold leading-[1.02] sm:text-7xl lg:text-8xl">
+            <div className="mt-10 w-full max-w-2xl">
+  <WakoAssistant />
+</div>
             Hello,<br />Vanio Black!
           </h1>
         </div>
