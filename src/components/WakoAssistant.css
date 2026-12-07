@@ -154,3 +154,53 @@
     --wako-glass-mid: rgba(30, 31, 38, 0.95);
   }
 }
+/* ---------- animação: a bolha nasce como uma gota gordinha e assenta esticando ---------- */
+@keyframes wako-gota {
+  0%   { transform: scale(0.1, 0.45); opacity: 0; }
+  14%  { transform: scale(0.29, 0.8); opacity: 1; }   /* gota pequena e redonda */
+  42%  { transform: scale(1.12, 0.74); }              /* estica e afina */
+  62%  { transform: scale(0.95, 1.1); }               /* volta engrossando */
+  80%  { transform: scale(1.025, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes wako-texto {
+  0%, 38% { opacity: 0; }
+  70%, 100% { opacity: 1; }
+}
+
+@keyframes wako-aparecer {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes wako-nome {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.wako[data-animado="true"] .wako__bubble {
+  transform-origin: 0% 50%; /* nasce junto do avatar */
+  animation: wako-gota 1.5s cubic-bezier(0.34, 0.9, 0.45, 1) 0.25s both;
+}
+
+.wako[data-animado="true"] .wako__text {
+  animation: wako-texto 1.5s ease-out 0.25s both;
+}
+
+.wako[data-animado="true"] .wako__avatar {
+  animation: wako-aparecer 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.wako[data-animado="true"] .wako__name {
+  animation: wako-nome 0.5s ease-out 0.9s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wako[data-animado="true"] .wako__bubble,
+  .wako[data-animado="true"] .wako__text,
+  .wako[data-animado="true"] .wako__avatar,
+  .wako[data-animado="true"] .wako__name {
+    animation: none;
+  }
+}
