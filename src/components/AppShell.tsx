@@ -17,6 +17,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import wakoImg from "@/assets/wako.png";
 import { GoogleRatingCard } from "@/components/GoogleRatingCard";
 import { BarberNews } from "@/components/BarberNews";
 import { IndicadoresCarousel } from "@/components/IndicadoresCarousel";
@@ -413,21 +414,21 @@ function ChatWidgetContent({ agenda }: { agenda?: ReturnType<typeof useDashboard
   return (
     <>
       <button
-        aria-label="Abrir chat"
-        onClick={() => setOpen((v) => !v)}
-        className="liquid-button bg-gradient-brand fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95"
-      >
-        {open ? <X size={22} /> : <MessageCircle size={22} />}
-      </button>
+  aria-label="Abrir chat"
+  onClick={() => setOpen((v) => !v)}
+  className={`liquid-button fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full shadow-glow transition hover:scale-105 active:scale-95 ${open ? "bg-gradient-brand text-primary-foreground" : "border-2 border-[#e8e8e8]/90 bg-black"}`}
+>
+  {open ? <X size={22} /> : <img src={wakoImg} alt="" draggable={false} className="h-full w-full scale-[1.08] object-cover object-[50%_30%]" />}
+</button>
 
       {open && (
         <div className="glass-strong animate-float-in fixed bottom-24 right-6 z-50 flex h-[30rem] w-[min(92vw,23rem)] flex-col overflow-hidden rounded-2xl border border-border shadow-soft">
           <div className="bg-gradient-brand flex items-center gap-3 px-4 py-3 text-primary-foreground">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-glass/25">
-              <Scissors size={17} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold">Assistente Black Studio</p>
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#e8e8e8]/90 bg-black">
+  <img src={wakoImg} alt="Wako" draggable={false} className="h-full w-full scale-[1.08] object-cover object-[50%_30%]" />
+</div>
+<div>
+  <p className="text-sm font-semibold">Wako</p>
               <p className="text-xs opacity-80">Online agora</p>
             </div>
           </div>
