@@ -3,7 +3,7 @@
   Tudo é proporcional a --h (altura da bolha = diâmetro do avatar).
 */
 .wako {
-  --wako-h-max: 150px;
+  --wako-h-max: 104px;
 
   --wako-text: #fff;
   --wako-avatar-border: rgba(232, 232, 232, 0.92);
@@ -27,10 +27,10 @@
 }
 
 .wako__row {
-  --h: clamp(56px, 21.7cqw, var(--wako-h-max));
+    --h: clamp(52px, 19cqw, var(--wako-h-max));
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-start;
   gap: calc(var(--h) * 0.155);
 }
 
@@ -139,6 +139,7 @@
 
 .wako__text {
   position: relative;
+  display: grid; /* reserva e texto digitado ocupam a mesma célula */
   z-index: 3;
   margin: 0;
   font-size: calc(var(--h) * 0.225);
@@ -146,6 +147,14 @@
   line-height: 1.26;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   overflow-wrap: anywhere;
+}
+.wako__reserva,
+.wako__digitado {
+  grid-area: 1 / 1;
+}
+
+.wako__reserva {
+  visibility: hidden;
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
