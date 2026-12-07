@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Boxes, CircleDollarSign, PackageSearch, WalletCards } from "lucide-react";
-import wakoImg from "@/assets/wako.png";
+import wakoImg from "@/assets/wako-acenando.png";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { formatBRL } from "@/lib/financeiro";
 import { useFinanceiro } from "@/hooks/use-financeiro";
