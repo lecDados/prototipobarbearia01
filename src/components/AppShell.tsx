@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { GoogleRatingCard } from "@/components/GoogleRatingCard";
-import { BarberNews } from "@/components/BarberNews";
+import { AtalhosDashboard, BarberNews } from "@/components/BarberNews";
 import { IndicadoresCarousel } from "@/components/IndicadoresCarousel";
 import { FloatingShortcuts } from "@/components/FloatingShortcuts";
 import { useFinanceiro } from "@/hooks/use-financeiro";
@@ -508,7 +508,7 @@ export function PageHeader({
         <IndicadoresCarousel />
         </div>
       </BarberNews>}
-
+            {showHighlights && <AtalhosDashboard />}
       <div className="animate-float-in flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase text-muted-foreground">{eyebrow}</p>
