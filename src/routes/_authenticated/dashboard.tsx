@@ -1,4 +1,5 @@
 import { PlanejamentosCard } from "@/components/PlanejamentosCard";
+import { GoogleRatingCard } from "@/components/GoogleRatingCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, CircleDollarSign, Clock3, Crown, Users, WalletCards } from "lucide-react";
 import { AppShell, PageHeader, Panel, StatCard, StatCombo, pageHead } from "@/components/AppShell";
@@ -108,7 +109,7 @@ function Dashboard() {
           highlightsExtra={
             <StatCard
               color="brand"
-              className="pt-14"
+              
               item={{ label: "Saldo da carteira", value: total(financeiro.saldo), note: "Disponível", icon: CircleDollarSign, tone: "text-brand-card-foreground", fill: "bg-brand-chip" }}
             />
           }
@@ -150,9 +151,11 @@ function Dashboard() {
             </div>
           </article>
         </section>
-        <section className="mt-5 grid gap-4" aria-label="Resumo financeiro">
-          <StatCard color="expenses" item={{ label: "Saídas", value: total(financeiro.saidas), note: "Despesas", icon: WalletCards, tone: "text-chart-1", fill: "bg-chart-1/20" }} />
-        </section>
+        <section className="mt-5 grid gap-4" aria-label="Avaliações do Google">
+  <div className="w-full max-w-64">
+    <GoogleRatingCard />
+  </div>
+</section>
         <Lancamentos financeiro={financeiro} />
         <section className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
           <Panel eyebrow="Agenda" title="Próximos clientes" variant="dark">
