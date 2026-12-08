@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Phone, Plus, Star, Trash2, X } from "lucide-react";
+import { Check, Mail, Pencil, Phone, Plus, Star, Trash2, X } from "lucide-react";
 import { AppShell, PageHeader, PrimaryButton, pageHead } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
+import { lerPorcentagem } from "@/lib/contas";
 
 export const Route = createFileRoute("/funcionarios")({
   head: () => pageHead("Funcionários", "Equipe da barbearia, atendimentos e comissões."),
@@ -19,10 +20,11 @@ type Employee = {
   clients: number;
   rating: string;
   commission: string;
+  comissao_pct: number | string | null;
   online: boolean;
 };
 
-const emptyForm = { name: "", role: "", email: "", cpf: "", phone: "" };
+const emptyForm = { name: "", role: "", email: "", cpf: "", phone: "", comissao: "" };
 
 const inputClass =
   "w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
@@ -33,7 +35,9 @@ const db = supabase as any;
 function Funcionarios() {
   const [team, setTeam] = useState<Employee[]>([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(emptyForm);
+    const [form, setForm] = useState(emptyForm);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [pctEdit, setPctEdit] = useState("");
 
   useEffect(() => {
     db.from("funcionarios")
@@ -58,7 +62,8 @@ function Funcionarios() {
         role: form.role.trim() || "Barbeiro",
         email: form.email.trim(),
         cpf: form.cpf.trim(),
-        phone: form.phone.trim(),
+                phone: form.phone.trim(),
+        comissao_pct: lerPorcentagem(form.comissao),
       })
       .select()
       .single();
@@ -66,6 +71,15 @@ function Funcionarios() {
     setTeam((t) => [...t, data as Employee]);
     setForm(emptyForm);
     setOpen(false);
+  };
+
+  const salvarComissao = async (id: string) => {
+    const pct = lerPorcentagem(pctEdit);
+    const { data, error } = await db.from("funcionarios").update({ comissao_pct: pct }).eq("id", id).select();
+    if (error) return alert("Erro ao salvar a porcentagem: " + error.message);
+    if (!data || data.length === 0) return alert("Nada foi alterado no banco.");
+    setTeam((t) => t.map((p) => (p.id === id ? { ...p, comissao_pct: pct } : p)));
+    setEditandoId(null);
   };
 
   const removeEmployee = async (id: string) => {
@@ -113,7 +127,35 @@ function Funcionarios() {
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-4 text-xs">
                 <div><p className="font-semibold">{p.clients}</p><p className="text-muted-foreground">Clientes</p></div>
                 <div><p className="flex items-center justify-center font-semibold"><Star size={12} className="mr-0.5 text-chart-1" />{p.rating}</p><p className="text-muted-foreground">Nota</p></div>
-                <div><p className="font-semibold">{p.commission}</p><p className="text-muted-foreground">Comissão</p></div>
+                                <div>
+                  {editandoId === p.id ? (
+                    <form
+                      onSubmit={(e) => { e.preventDefault(); void salvarComissao(p.id); }}
+                      className="flex items-center justify-center gap-1"
+                    >
+                      <input
+                        autoFocus
+                        inputMode="decimal"
+                        aria-label="Comissão em porcentagem"
+                        value={pctEdit}
+                        onChange={(e) => setPctEdit(e.target.value)}
+                        className="w-12 rounded-md border border-border bg-background/60 px-1 py-0.5 text-center text-xs outline-none focus:border-primary"
+                      />
+                      <button type="submit" aria-label="Salvar porcentagem" className="text-success"><Check size={14} /></button>
+                      <button type="button" aria-label="Cancelar" onClick={() => setEditandoId(null)} className="text-muted-foreground"><X size={14} /></button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => { setEditandoId(p.id); setPctEdit(String(lerPorcentagem(p.comissao_pct)).replace(".", ",")); }}
+                      aria-label={`Editar comissão de ${p.name}`}
+                      className="mx-auto flex items-center gap-1 font-semibold hover:text-primary"
+                    >
+                      {lerPorcentagem(p.comissao_pct)}% <Pencil size={11} className="text-muted-foreground" />
+                    </button>
+                  )}
+                  <p className="text-muted-foreground">Comissão</p>
+                </div>
               </div>
             </article>
           ))}
@@ -138,7 +180,8 @@ function Funcionarios() {
               <input placeholder="Cargo (ex.: Barbeiro)" value={form.role} onChange={set("role")} className={inputClass} maxLength={40} />
               <input required type="email" placeholder="E-mail" value={form.email} onChange={set("email")} className={inputClass} maxLength={120} />
               <input placeholder="CPF (000.000.000-00)" value={form.cpf} onChange={set("cpf")} className={inputClass} maxLength={14} />
-              <input placeholder="Telefone ((11) 90000-0000)" value={form.phone} onChange={set("phone")} className={inputClass} maxLength={15} />
+                            <input placeholder="Telefone ((11) 90000-0000)" value={form.phone} onChange={set("phone")} className={inputClass} maxLength={15} />
+              <input inputMode="decimal" placeholder="Comissão em % (ex.: 40)" aria-label="Comissão em porcentagem" value={form.comissao} onChange={set("comissao")} className={inputClass} maxLength={6} />
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted">
