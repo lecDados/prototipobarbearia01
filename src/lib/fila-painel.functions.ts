@@ -74,11 +74,9 @@ export const painelFila = createServerFn({ method: "POST" })
     id: z.string().uuid().optional(),
     status: z.enum(["atendendo", "concluido"]).optional(),
     aberta: z.boolean().optional(),
-    minutos: z.number().int().min(5).max(180).optional(),
+        minutos: z.number().int().min(5).max(180).optional(),
     funcionarioId: z.string().uuid().optional(),
     servico: z.string().trim().min(2).max(60).optional(),
-  }))
-  }))
   }))
   .handler(async ({ data, context }) => {
     const { setResponseHeader } = await import("@tanstack/react-start/server");
