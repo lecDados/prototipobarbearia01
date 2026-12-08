@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Banknote, Check, Delete, History, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { BalancoFuncionario } from "@/components/BalancoFuncionario";
 import { formatBRL } from "@/lib/financeiro";
 import {
   digitar,
@@ -16,8 +17,10 @@ import {
   valoresRapidos,
   type Conta,
   type Funcionario,
+  type LancFuncionario,
   type Pagamento,
   type SituacaoConta,
+  type TipoLancFuncionario,
   type TipoPagamento,
 } from "@/lib/contas";
 
@@ -370,10 +373,22 @@ export function FormPagarFuncionario({
   funcionarios,
   ocupado,
   onPagar,
+  lancamentos,
+  pagamentos,
+  hoje,
+  erroLancamentos,
+  onAdicionarLancamento,
+  onExcluirLancamento,
 }: {
   funcionarios: Funcionario[];
   ocupado: boolean;
   onPagar: (pagamento: { funcionario: Funcionario; valor: number; tipo: TipoPagamento }) => void;
+  lancamentos: LancFuncionario[];
+  pagamentos: Pagamento[];
+  hoje: string;
+  erroLancamentos: string | null;
+  onAdicionarLancamento: (l: { funcionario: Funcionario; tipo: TipoLancFuncionario; valor: number; descricao: string }) => void;
+  onExcluirLancamento: (l: LancFuncionario) => void;
 }) {
   const [selecionado, setSelecionado] = useState<string | null>(funcionarios.length === 1 ? funcionarios[0]?.id ?? null : null);
   const [texto, setTexto] = useState("");
@@ -383,6 +398,9 @@ export function FormPagarFuncionario({
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // não rouba as teclas de quem está digitando em um campo (vale, descrição…)
+      const alvo = e.target as HTMLElement | null;
+      if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA" || alvo.isContentEditable)) return;
       if (/^\d$/.test(e.key)) setTexto((t) => digitar(t, e.key));
       else if (e.key === "," || e.key === ".") setTexto((t) => digitar(t, ","));
       else if (e.key === "Backspace") setTexto((t) => digitar(t, "apagar"));
@@ -454,6 +472,23 @@ export function FormPagarFuncionario({
         </p>
         <p className="mt-2 text-xs text-muted-foreground">Digite o valor</p>
       </div>
+
+            {funcionario && (
+        <BalancoFuncionario
+          funcionario={funcionario}
+          lancamentos={lancamentos}
+          pagamentos={pagamentos}
+          hoje={hoje}
+          ocupado={ocupado}
+          erro={erroLancamentos}
+          onAdicionar={(l) => onAdicionarLancamento({ funcionario, ...l })}
+          onExcluir={onExcluirLancamento}
+          onUsarValor={(v) => {
+            setTexto(String(v).replace(".", ","));
+            setTipo("comissao");
+          }}
+        />
+      )}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de pagamento">
         {tiposPagamento.map((t) => (
