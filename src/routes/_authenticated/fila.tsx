@@ -180,8 +180,8 @@ function FilaPainel() {
                            <p className="mt-1 text-sm font-medium">Serviço: {c.servico || "Não informado"}</p>
                           {nomeBarbeiro(c.funcionario_id) && <p className="text-xs text-muted-foreground">Barbeiro: {nomeBarbeiro(c.funcionario_id)}</p>}
                         </div>
-                        {c.status === "aguardando" && (
-                          <Button disabled={busy} variant="outline" onClick={() => pedirAtender(c)}
+                                                {c.status === "aguardando" && (
+                          <Button disabled={busy} variant="outline" onClick={() => pedirAtender(c)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium">
                             <Play size={14} /> Atender
                           </Button>
                         )}
