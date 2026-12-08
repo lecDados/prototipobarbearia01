@@ -22,7 +22,17 @@ export type Pagamento = {
   pago_em: string; // AAAA-MM-DD
 };
 
-export type Funcionario = { id: string; name: string; role: string | null };
+export type Funcionario = { id: string; name: string; role: string | null; comissao_pct?: number | string | null };
+
+export type TipoLancFuncionario = "vale" | "faturamento";
+export type LancFuncionario = {
+  id: string;
+  funcionario_id: string;
+  tipo: TipoLancFuncionario;
+  valor: number | string;
+  descricao: string | null;
+  data: string; // AAAA-MM-DD
+};
 
 export const tiposPagamento: { id: TipoPagamento; rotulo: string }[] = [
   { id: "salario", rotulo: "Salário" },
@@ -190,4 +200,43 @@ export function mostrarDigitado(texto: string) {
   const [inteiro = "", decimal] = texto.split(",");
   const agrupado = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return texto.includes(",") ? `${agrupado},${decimal ?? ""}` : agrupado;
+}
+
+// Porcentagem de comissão (0 a 100). Aceita número ou texto ("40", "12,5").
+export function lerPorcentagem(v: number | string | null | undefined) {
+  const n = typeof v === "string" ? Number(v.replace(",", ".")) : Number(v ?? 0);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, arredondar(n))) : 0;
+}
+
+// Balanço do funcionário em um período:
+// comissão = faturamento × %, pegou = vales + o que já foi pago, a pagar = comissão − pegou.
+export function balancoFuncionario(
+  funcionarioId: string,
+  pct: number,
+  lancamentos: LancFuncionario[],
+  pagamentos: Pagamento[],
+  intervalo: { inicio: string; fim: string },
+) {
+  const dentro = (d: string) => d.slice(0, 10) >= intervalo.inicio && d.slice(0, 10) <= intervalo.fim;
+  let faturou = 0;
+  let vales = 0;
+  for (const l of lancamentos) {
+    if (l.funcionario_id !== funcionarioId || !dentro(l.data)) continue;
+    if (l.tipo === "faturamento") faturou += numero(l.valor);
+    else vales += numero(l.valor);
+  }
+  let recebido = 0;
+  for (const p of pagamentos) {
+    if (p.funcionario_id === funcionarioId && dentro(p.pago_em)) recebido += numero(p.valor);
+  }
+  const comissao = arredondar((faturou * pct) / 100);
+  const pegou = arredondar(vales + recebido);
+  return {
+    faturou: arredondar(faturou),
+    comissao,
+    vales: arredondar(vales),
+    recebido: arredondar(recebido),
+    pegou,
+    aPagar: arredondar(comissao - pegou),
+  };
 }
