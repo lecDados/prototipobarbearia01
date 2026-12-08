@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { donoDaFila, novaBarbearia } from "./fila-permissao";
 import { precoServico } from "./servicos";
-import { personalizacaoSchema } from "./personalizacao";
+import { lerPersonalizacao, personalizacaoSchema } from "./personalizacao";
 
 export const salvarPersonalizacao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -75,6 +75,10 @@ export const painelFila = createServerFn({ method: "POST" })
     status: z.enum(["atendendo", "concluido"]).optional(),
     aberta: z.boolean().optional(),
     minutos: z.number().int().min(5).max(180).optional(),
+    funcionarioId: z.string().uuid().optional(),
+    servico: z.string().trim().min(2).max(60).optional(),
+  }))
+  }))
   }))
   .handler(async ({ data, context }) => {
     const { setResponseHeader } = await import("@tanstack/react-start/server");
@@ -97,6 +101,19 @@ export const painelFila = createServerFn({ method: "POST" })
     let mudouFila = false;
     if (data.acao === "status") {
       if (!data.id || !data.status) throw new Error("Atendimento inválido.");
+            // registra quem atende e, se o cliente entrou sem serviço, o serviço realizado
+      const extras: Record<string, string> = {};
+      if (data.funcionarioId) {
+        const { data: func } = await (supabase as any).from("funcionarios").select("id").eq("id", data.funcionarioId).maybeSingle();
+        if (!func) throw new Error("Barbeiro não encontrado.");
+        extras['funcionario_id'] = data.funcionarioId;
+      }
+      if (data.servico) extras['servico'] = data.servico;
+      if (Object.keys(extras).length > 0) {
+        const { data: gravado, error: erroExtras } = await (supabase as any).from("fila").update(extras)
+          .eq("id", data.id).eq("barbearia_id", barb.id).in("status", ["aguardando", "atendendo"]).select("id");
+        if (erroExtras || !gravado?.length) throw new Error("Não foi possível registrar o barbeiro e o serviço (confira se o SQL da coluna funcionario_id foi rodado).");
+      }
       if (data.status === "concluido") {
         const { data: cliente, error: erroCliente } = await supabase.from("fila").select("servico,agendado_em").eq("id", data.id).eq("barbearia_id", barb.id).single();
         if (erroCliente || !cliente) throw new Error("Atendimento não encontrado.");
@@ -109,7 +126,9 @@ export const painelFila = createServerFn({ method: "POST" })
         const alvo = normalizar(cliente.servico);
         const achado = ((catalogo ?? []) as { name: string; price: number | string }[])
           .find((s) => normalizar(s.name) === alvo);
-        const precoBanco = achado ? Number(achado.price) : null;
+               // combos (cadastrados em Personalizar) entram na fila como "Combo <nome>"
+        const combo = (lerPersonalizacao(barb.personalizacao).combos ?? []).find((c) => normalizar(`Combo ${c.nome}`) === alvo);
+        const precoBanco = achado ? Number(achado.price) : combo ? Number(combo.preco) : null;
 
         // 2) reserva: lista antiga
         const valor =
@@ -141,7 +160,7 @@ export const painelFila = createServerFn({ method: "POST" })
       if (error || !atual) throw new Error("Não foi possível atualizar a fila.");
       Object.assign(barb, atual);
     }
-    const { data: clientes, error } = await supabase.from("fila").select("id,nome,whatsapp,status,criado_em,agendado_em,servico").eq("barbearia_id", barb.id).in("status", ["aguardando", "atendendo"]).order("criado_em");
+    const { data: clientes, error } = await supabase.from("fila").select("id,nome,whatsapp,status,criado_em,agendado_em,servico,funcionario_id").eq("barbearia_id", barb.id).in("status", ["aguardando", "atendendo"]).order("criado_em");
     if (error) throw new Error("Não foi possível carregar os clientes.");
     return { autorizado: true as const, barb, clientes: clientes ?? [], aviso };
   });
