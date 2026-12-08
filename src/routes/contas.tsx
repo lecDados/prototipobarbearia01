@@ -22,7 +22,9 @@ import {
   resumoContas,
   type Conta,
   type Funcionario,
+  type LancFuncionario,
   type Pagamento,
+  type TipoLancFuncionario,
   type TipoPagamento,
 } from "@/lib/contas";
 
@@ -48,7 +50,9 @@ function Contas() {
 
   const [contas, setContas] = useState<Conta[]>([]);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
-  const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
+    const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
+  const [lancFunc, setLancFunc] = useState<LancFuncionario[]>([]);
+  const [erroLancFunc, setErroLancFunc] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [erroPagamentos, setErroPagamentos] = useState<string | null>(null);
@@ -59,10 +63,11 @@ function Contas() {
   const [ocupado, setOcupado] = useState(false);
 
   const carregar = useCallback(async () => {
-    const [c, p, f] = await Promise.all([
+      const [c, p, f, l] = await Promise.all([
       db.from("contas").select("*").order("due_date"),
       db.from("pagamentos_funcionarios").select("*").order("pago_em", { ascending: false }).order("created_at", { ascending: false }),
-      db.from("funcionarios").select("id, name, role").order("name"),
+      db.from("funcionarios").select("id, name, role").order("name"),      db.from("funcionarios").select("*").order("name"),
+      db.from("lancamentos_funcionarios").select("*").order("data", { ascending: false }).order("created_at", { ascending: false }),
     ]);
     if (c.error) setErro("Não foi possível carregar as contas: " + c.error.message);
     else {
@@ -74,7 +79,12 @@ function Contas() {
       setErroPagamentos(null);
       setPagamentos((p.data ?? []) as Pagamento[]);
     }
-    if (!f.error) setFuncionarios((f.data ?? []) as Funcionario[]);
+        if (!f.error) setFuncionarios((f.data ?? []) as Funcionario[]);
+    if (l.error) setErroLancFunc("Vales e faturamento indisponíveis: rode o SQL da tabela lancamentos_funcionarios. (" + l.error.message + ")");
+    else {
+      setErroLancFunc(null);
+      setLancFunc((l.data ?? []) as LancFuncionario[]);
+    }
     setCarregando(false);
   }, []);
 
@@ -149,6 +159,23 @@ function Contas() {
       setAbrirPagamento(false);
       setAba("pagamentos");
     }
+  };
+
+    const adicionarLancFunc = (l: { funcionario: Funcionario; tipo: TipoLancFuncionario; valor: number; descricao: string }) =>
+    gravar(
+      () =>
+        db
+          .from("lancamentos_funcionarios")
+          .insert({ funcionario_id: l.funcionario.id, tipo: l.tipo, valor: l.valor, descricao: l.descricao || null, data: hoje })
+          .select(),
+      l.tipo === "vale"
+        ? `Vale de ${formatBRL(l.valor)} para ${l.funcionario.name} registrado.`
+        : `Faturamento de ${formatBRL(l.valor)} de ${l.funcionario.name} registrado.`,
+    );
+
+  const excluirLancFunc = (l: LancFuncionario) => {
+    if (!window.confirm("Excluir este lançamento?")) return;
+    void gravar(() => db.from("lancamentos_funcionarios").delete().eq("id", l.id).select());
   };
 
   const excluirPagamento = (p: Pagamento) => {
@@ -254,7 +281,13 @@ function Contas() {
           <FormPagarFuncionario
             funcionarios={funcionarios}
             ocupado={ocupado}
-            onPagar={(p) => void pagarFuncionario(p)}
+                        onPagar={(p) => void pagarFuncionario(p)}
+            lancamentos={lancFunc}
+            pagamentos={pagamentos}
+            hoje={hoje}
+            erroLancamentos={erroLancFunc}
+            onAdicionarLancamento={(l) => void adicionarLancFunc(l)}
+            onExcluirLancamento={excluirLancFunc}
           />
         </DialogContent>
       </Dialog>
