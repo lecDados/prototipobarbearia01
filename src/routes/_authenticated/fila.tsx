@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { PersonalizarFila } from "@/components/PersonalizarFila";
 import { AdicionarClienteFila } from "@/components/AdicionarClienteFila";
 import { lerPersonalizacao } from "@/lib/personalizacao";
+import { EscolherBarbeiroDialog, servicoIndefinido } from "@/components/EscolherBarbeiroDialog";
 
 export const Route = createFileRoute("/_authenticated/fila")({
   head: () => pageHead("Fila online", "Gerencie a fila de espera online da barbearia em tempo real."),
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/fila")({
 });
 
 type Barbearia = { id: string; slug: string; fila_aberta: boolean; minutos_por_cliente: number; personalizacao: unknown };
-type Cliente = { id: string; nome: string; whatsapp: string; status: string; criado_em: string; agendado_em: string | null; servico: string | null };
+type Cliente = { id: string; nome: string; whatsapp: string; status: string; criado_em: string; agendado_em: string | null; servico: string | null; funcionario_id: string | null };
 
 function FilaPainel() {
   const consultar = useServerFn(painelFila);
@@ -31,7 +32,10 @@ function FilaPainel() {
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [origem, setOrigem] = useState("");
+    const [origem, setOrigem] = useState("");
+  const [barbeiros, setBarbeiros] = useState<{ id: string; name: string }[]>([]);
+  const [servicosCatalogo, setServicosCatalogo] = useState<string[]>([]);
+  const [alvo, setAlvo] = useState<{ cliente: Cliente; modo: "atender" | "concluir" } | null>(null);
   useEffect(() => setOrigem(window.location.origin), []);
 
   const carregar = useCallback(async () => {
@@ -47,12 +51,22 @@ function FilaPainel() {
   useEffect(() => {
     carregar();
   }, [carregar]);
-  useFilaRealtime(barb?.slug, carregar);
+    useFilaRealtime(barb?.slug, carregar);
 
-  async function status(id: string, s: "atendendo" | "concluido") {
+  useEffect(() => {
+    (supabase as any).from("funcionarios").select("id, name").order("name")
+      .then(({ data }: any) => setBarbeiros((data ?? []) as { id: string; name: string }[]));
+  }, []);
+  useEffect(() => {
+    if (!barb?.slug) return;
+    (supabase as any).rpc("servicos_fila", { _slug: barb.slug })
+      .then(({ data }: any) => setServicosCatalogo(((data ?? []) as { name: string }[]).map((s) => s.name).filter((n) => n && n.trim() !== "")));
+  }, [barb?.slug]);
+
+    async function status(id: string, s: "atendendo" | "concluido", extra?: { funcionarioId?: string; servico?: string }) {
     setBusy(true);
     try {
-      const resultado = await consultar({ data: { acao: "status", id, status: s } });
+      const resultado = await consultar({ data: { acao: "status", id, status: s, ...extra } });
       setAviso(resultado.aviso);
       if (!resultado.autorizado) { setBarb(null); setClientes([]); return; }
       await queryClient.invalidateQueries({ queryKey: ["financeiro-fila"] });
@@ -71,6 +85,14 @@ function FilaPainel() {
       setErro("");
     } catch { setErro("Não foi possível atualizar a fila."); }
   }
+
+    const pedirAtender = (c: Cliente) => setAlvo({ cliente: c, modo: "atender" });
+  const pedirConcluir = (c: Cliente) => {
+    if ((!c.funcionario_id && barbeiros.length > 0) || servicoIndefinido(c.servico)) setAlvo({ cliente: c, modo: "concluir" });
+    else void status(c.id, "concluido");
+  };
+  const nomeBarbeiro = (id: string | null) => barbeiros.find((b) => b.id === id)?.name;
+  const opcoesServico = [...servicosCatalogo, ...(barb ? lerPersonalizacao(barb.personalizacao).combos.map((c) => `Combo ${c.nome}`) : [])];
 
   const link = barb ? `${origem}/fila/${barb.slug}` : "";
   const fila = clientes.filter((c) => !c.agendado_em);
@@ -155,14 +177,15 @@ function FilaPainel() {
                           <p className="text-xs text-muted-foreground">
                             {c.whatsapp} · chegou {new Date(c.criado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                           </p>
-                          <p className="mt-1 text-sm font-medium">Serviço: {c.servico || "Não informado"}</p>
+                           <p className="mt-1 text-sm font-medium">Serviço: {c.servico || "Não informado"}</p>
+                          {nomeBarbeiro(c.funcionario_id) && <p className="text-xs text-muted-foreground">Barbeiro: {nomeBarbeiro(c.funcionario_id)}</p>}
                         </div>
                         {c.status === "aguardando" && (
-                          <Button disabled={busy} variant="outline" onClick={() => status(c.id, "atendendo")} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium">
+                          <Button disabled={busy} variant="outline" onClick={() => pedirAtender(c)}
                             <Play size={14} /> Atender
                           </Button>
                         )}
-                        <Button disabled={busy} onClick={() => status(c.id, "concluido")} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-1.5 text-sm font-medium text-success-foreground">
+                        <Button disabled={busy} onClick={() => pedirConcluir(c)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-1.5 text-sm font-medium text-success-foreground">
                           <Check size={14} /> Concluir
                         </Button>
                       </li>
@@ -185,13 +208,30 @@ function FilaPainel() {
                         <p className="text-sm text-muted-foreground">{c.agendado_em && new Date(c.agendado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {c.whatsapp}</p>
                         {c.status === "atendendo" && <p className="text-xs text-success">Em atendimento</p>}
                       </div>
-                      {c.status === "aguardando" && <Button variant="outline" disabled={busy} onClick={() => status(c.id, "atendendo")}><Play size={14} /> Atender</Button>}
-                      <Button disabled={busy} onClick={() => status(c.id, "concluido")}><Check size={14} /> Concluir</Button>
+                        {c.status === "aguardando" && <Button variant="outline" disabled={busy} onClick={() => pedirAtender(c)}><Play size={14} /> Atender</Button>}
+                         <Button disabled={busy} onClick={() => pedirConcluir(c)}><Check size={14} /> Concluir</Button>
                     </li>
                   ))}
                 </ol>
               )}
             </Panel>
+
+                        <EscolherBarbeiroDialog
+              aberto={alvo !== null}
+              modo={alvo?.modo ?? "atender"}
+              nomeCliente={alvo?.cliente.nome ?? ""}
+              barbeiros={barbeiros}
+              servicos={opcoesServico}
+              servicoAtual={alvo?.cliente.servico ?? null}
+              barbeiroAtual={alvo?.cliente.funcionario_id ?? null}
+              ocupado={busy}
+              onCancelar={() => setAlvo(null)}
+              onConfirmar={async (dados) => {
+                if (!alvo) return;
+                await status(alvo.cliente.id, alvo.modo === "atender" ? "atendendo" : "concluido", dados);
+                setAlvo(null);
+              }}
+            />
 
             <Button variant="ghost"
               onClick={async () => {
